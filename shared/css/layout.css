@@ -1,0 +1,149 @@
+/* =====================================================================
+   MyFKLab - layout.css
+   Teal sidebar + topbar + content shell matching the target design.
+   ===================================================================== */
+
+:root { --sidebar-w: 248px; --topbar-h: 64px; }
+
+.app { min-height: 100vh; background: var(--bg); }
+
+/* ---------- Sidebar ---------- */
+.sidebar {
+  position: fixed; inset: 0 auto 0 0; z-index: 40;
+  width: var(--sidebar-w);
+  display: flex; flex-direction: column;
+  background: var(--teal); color: var(--white);
+  overflow-y: auto;
+}
+.sidebar-brand {
+  display: flex; align-items: center; gap: 10px;
+  min-height: var(--topbar-h);
+  padding: 10px 16px;
+  background: var(--white);
+  border-bottom: 1px solid var(--line);
+  text-decoration: none;
+}
+.sidebar-brand img { width: 38px; height: auto; flex: 0 0 auto; }
+.sidebar-brand .brand-name { color: var(--teal-dark); font-weight: 700; font-size: 1.05rem; line-height: 1.1; }
+.sidebar-brand .brand-sub  { color: var(--muted); font-size: .7rem; line-height: 1.25; }
+
+.sidebar-nav { padding: 14px 12px 18px; flex: 1; display: flex; flex-direction: column; }
+.nav-group + .nav-group { margin-top: 16px; }
+.nav-group-title {
+  margin: 0 10px 6px;
+  font-size: .72rem; font-weight: 500;
+  color: rgba(255,255,255,.68);
+}
+.nav-link {
+  position: relative;
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 12px; margin-bottom: 2px;
+  color: rgba(255,255,255,.88); text-decoration: none;
+  font-size: .83rem; font-weight: 400;
+  border-radius: 10px;
+  transition: background-color .15s, color .15s;
+}
+.nav-link span:first-of-type { flex: 1; min-width: 0; }
+.nav-badge {
+  margin-left: auto;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--yellow);
+  color: var(--ink);
+  font-size: .7rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.nav-link svg {
+  width: 17px; height: 17px; flex: 0 0 auto;
+  fill: none; stroke: currentColor; stroke-width: 1.8;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.nav-link:hover { background: rgba(255,255,255,.1); color: var(--white); }
+.nav-link.active {
+  background: rgba(255,255,255,.18);
+  color: var(--white);
+  font-weight: 500;
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  padding: 10px 12px 14px;
+  border-top: 1px solid rgba(255,255,255,.14);
+}
+.sidebar-logout {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 12px;
+  color: rgba(255,255,255,.88); text-decoration: none;
+  font-size: .84rem; font-weight: 400;
+  border-radius: 10px;
+  transition: background-color .15s, color .15s;
+}
+.sidebar-logout svg {
+  width: 17px; height: 17px; flex: 0 0 auto;
+  fill: none; stroke: currentColor; stroke-width: 1.8;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.sidebar-logout:hover { background: rgba(255,255,255,.12); color: var(--white); }
+
+.sidebar-backdrop {
+  position: fixed; inset: 0; z-index: 30; background: rgba(10, 35, 36, .45);
+  opacity: 0; pointer-events: none; transition: opacity .2s;
+}
+
+/* ---------- Main area ---------- */
+.main { margin-left: var(--sidebar-w); min-height: 100vh; display: flex; flex-direction: column; }
+
+/* ---------- Navbar ---------- */
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  height: var(--topbar-h); padding: 0 28px;
+  display: flex; align-items: center; gap: 16px;
+  background: var(--white); border-bottom: 1px solid var(--line);
+}
+.topbar-title {
+  margin: 0; font-size: .95rem; font-weight: 600; color: var(--ink);
+  flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.menu-btn {
+  display: none; width: 38px; height: 38px; padding: 0;
+  align-items: center; justify-content: center;
+  background: none; border: 1px solid var(--line); border-radius: var(--radius-sm);
+  color: var(--teal-dark); cursor: pointer;
+}
+.menu-btn svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+
+.user-chip { display: flex; align-items: center; gap: 10px; }
+.avatar {
+  width: 34px; height: 34px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--teal-tint); color: var(--teal-dark);
+  font-weight: 600; font-size: .82rem;
+}
+.user-meta { line-height: 1.25; text-align: right; }
+.user-name { font-weight: 600; font-size: .82rem; color: var(--ink); }
+.user-role { font-size: .72rem; color: var(--teal); font-weight: 500; }
+
+/* ---------- Content ---------- */
+.content { flex: 1; padding: 26px 28px 44px; max-width: 1320px; width: 100%; }
+.footer { padding: 16px 28px; color: var(--muted); font-size: .78rem; border-top: 1px solid var(--line); background: var(--white); }
+
+/* ---------- Auth pages ---------- */
+body.auth { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 24px; background: var(--bg); }
+.auth-wrap { width: 100%; max-width: 440px; }
+.auth-card { background: var(--white); border: 1px solid var(--line); border-top: 4px solid var(--teal); border-radius: var(--radius); padding: 32px; box-shadow: var(--shadow); }
+.auth-logo { display: block; width: 110px; margin: 0 auto 16px; }
+.auth-card h1 { text-align: center; margin-bottom: 4px; }
+.auth-card .auth-sub { text-align: center; color: var(--muted); margin-bottom: 22px; }
+
+/* ---------- Mobile ---------- */
+@media (max-width: 900px) {
+  .sidebar { transform: translateX(-100%); transition: transform .2s ease; }
+  body.sidebar-open .sidebar { transform: none; }
+  body.sidebar-open .sidebar-backdrop { opacity: 1; pointer-events: auto; }
+  .main { margin-left: 0; }
+  .menu-btn { display: inline-flex; }
+  .topbar { padding: 0 16px; }
+  .content { padding: 20px 16px 36px; }
+  .user-meta { display: none; }
+}
