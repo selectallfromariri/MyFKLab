@@ -82,10 +82,10 @@
                 <div class="user-menu-wrapper" id="userMenuWrapper">
                     <div class="user-profile-box">
                         <div class="user-text">
-                            <span class="user-name" id="topUserName">Ahmad Faiz</span>
-                            <span class="user-role-sub" id="topUserRole">Lab Technical Staff</span>
+                            <span class="user-name" id="topUserName">Loading...</span>
+                            <span class="user-role-sub" id="topUserRole">Role</span>
                         </div>
-                        <button type="button" class="user-avatar-btn" id="userAvatar" aria-haspopup="true" aria-expanded="false" title="Account menu">AF</button>
+                        <button type="button" class="user-avatar-btn" id="userAvatar" aria-haspopup="true" aria-expanded="false" title="Account menu">FK</button>
                     </div>
 
                     <div class="user-dropdown" id="userDropdown" role="menu">
@@ -139,24 +139,24 @@
                         <form id="penaltyForm" class="form-stack">
                             <div class="form-grid-2">
                                 <div class="form-group">
-                                    <label for="studentId">Student ID / Matric No.</label>
-                                    <input type="text" id="studentId" name="student_id" class="form-control" placeholder="e.g. CB22045" required>
+                                    <label for="studentId">Student (Name &amp; Matric No.)</label>
+                                    <select id="studentId" name="student_id" class="form-control" required>
+                                        <option value="">Loading students...</option>
+                                    </select>
                                 </div>
 
                                 <div class="form-group">
                                     <label for="violation">Violation type</label>
-                                    <select id="violation" name="violation" class="form-control" required>
-                                        <option value="Late Return">Late Return</option>
-                                        <option value="Lab Policy Breach">Lab Policy Breach</option>
-                                        <option value="Hardware Damage Loss">Hardware Damage Loss</option>
+                                    <select id="violation" name="violation_type_id" class="form-control" required>
+                                        <option value="">Loading violations...</option>
                                     </select>
                                 </div>
                             </div>
 
                             <div class="form-grid-2">
                                 <div class="form-group">
-                                    <label for="demeritPoints">Demerit points</label>
-                                    <input type="number" id="demeritPoints" name="demerit_points" class="form-control" min="0" max="100" value="5" required>
+                                    <label for="demeritPoints">Demerit points (from violation rule)</label>
+                                    <input type="number" id="demeritPoints" name="demerit_points" class="form-control" value="10" readonly>
                                 </div>
 
                                 <div class="form-group">
@@ -167,11 +167,9 @@
 
                             <div class="form-grid-2">
                                 <div class="form-group">
-                                    <label for="borrowing">Borrowing / Equipment item</label>
-                                    <select id="borrowing" name="borrowing" class="form-control" required>
-                                        <option value="IoT Kits">IoT kits</option>
-                                        <option value="VR Headsets">VR headsets</option>
-                                        <option value="Testing Tools">Testing tools</option>
+                                    <label for="borrowing">Borrowing record (optional)</label>
+                                    <select id="borrowing" name="borrowing_id" class="form-control">
+                                        <option value="">-- None (Lab Conduct Penalty) --</option>
                                     </select>
                                 </div>
 
