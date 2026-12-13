@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Registration | MyFKLab - UMPSA Faculty of Computing</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div class="split-container">
+        <!-- Left Teal Branding Panel -->
+        <aside class="left-panel">
+            <div class="bg-circle circle-top"></div>
+            <div class="bg-circle circle-bottom"></div>
+
+            <!-- Top Brand Badge with UMPSA Logo -->
+            <div class="brand-header">
+                <div class="brand-badge">
+                    <img src="../../shared/assets/umpsa-logo.png" alt="UMPSA Logo">
+                </div>
+                <div class="brand-text">
+                    <span class="brand-title">MyFKLab</span>
+                    <span class="brand-sub">Faculty of Computing</span>
+                </div>
+            </div>
+
+            <!-- Hero Copy & Feature List -->
+            <div class="hero-content">
+                <div class="eyebrow-tag">
+                    <span class="eyebrow-line"></span>
+                    <span>FACULTY FACILITIES, SIMPLIFIED</span>
+                </div>
+
+                <h1>One place for every<br>lab booking.</h1>
+                <p class="hero-desc">
+                    Reserve computing labs, borrow equipment and stay on top of your faculty activities with MyFKLab.
+                </p>
+
+                <ul class="feature-list">
+                    <li class="feature-item">
+                        <div class="feature-icon">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                <line x1="16" y1="2" x2="16" y2="6"></line>
+                                <line x1="8" y1="2" x2="8" y2="6"></line>
+                                <line x1="3" y1="10" x2="21" y2="10"></line>
+                            </svg>
+                        </div>
+                        <div>
+                            <strong>Quick reservations</strong>
+                            <span>Find and book available labs in minutes.</span>
+                        </div>
+                    </li>
+
+                    <li class="feature-item">
+                        <div class="feature-icon">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                                <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                                <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                            </svg>
+                        </div>
+                        <div>
+                            <strong>Equipment tracking</strong>
+                            <span>Manage loans and return dates with ease.</span>
+                        </div>
+                    </li>
+
+                    <li class="feature-item">
+                        <div class="feature-icon">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                        </div>
+                        <div>
+                            <strong>Clear status updates</strong>
+                            <span>See approvals, reminders and penalties.</span>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Footer -->
+            <div class="panel-footer">
+                Universiti Malaysia Pahang Al-Sultan Abdullah
+            </div>
+        </aside>
+
+        <!-- Right Registration Workspace -->
+        <main class="right-panel">
+            <div class="signin-wrapper register-wrapper">
+                <div class="signin-header">
+                    <span class="welcome-tag">Student onboarding</span>
+                    <h2>Create your account</h2>
+                    <p>Register as a Faculty of Computing student to access lab facilities.</p>
+                </div>
+
+                <!-- Dynamic Error / Success Alert Boxes -->
+                <div class="alert-error" id="errorAlert" style="display: none;"></div>
+                <div class="alert-success" id="successAlert" style="display: none;"></div>
+
+                <form id="registerForm" novalidate>
+                    <!-- Personal Details -->
+                    <div class="form-group">
+                        <label for="name">Full name (as per Student ID)</label>
+                        <input type="text" name="name" id="name" maxlength="50"
+                               placeholder="e.g., Ahmad Bin Abdullah" required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="matric_number">Matric number</label>
+                            <input type="text" name="matric_number" id="matric_number" maxlength="10"
+                                   placeholder="e.g., CB23001" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="phone_number">Phone number</label>
+                            <input type="tel" name="phone_number" id="phone_number" maxlength="11"
+                                   placeholder="e.g., 0123456789" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">UMPSA student email</label>
+                        <input type="email" name="email" id="email" maxlength="100"
+                               placeholder="e.g., cb23001@adab.umpsa.edu.my" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="program_id">Academic program</label>
+                        <div class="select-wrapper">
+                            <select name="program_id" id="program_id" required>
+                                <option value="" disabled selected>Choose your academic program</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Emergency Contact Details (Optional) -->
+                    <div class="section-divider">Emergency Contact Information (Optional)</div>
+
+                    <div class="form-group">
+                        <label for="emergency_contact_name">Emergency contact name</label>
+                        <input type="text" name="emergency_contact_name" id="emergency_contact_name" maxlength="50"
+                               placeholder="Parent or guardian full name">
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="emergency_contact_relationship">Relationship</label>
+                            <div class="select-wrapper">
+                                <select name="emergency_contact_relationship" id="emergency_contact_relationship">
+                                    <option value="" selected>Select relationship (optional)</option>
+                                    <option value="Father">Father</option>
+                                    <option value="Mother">Mother</option>
+                                    <option value="Guardian">Guardian</option>
+                                    <option value="Sibling">Sibling</option>
+                                    <option value="Spouse">Spouse</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="emergency_contact_phone">Emergency contact phone</label>
+                            <input type="tel" name="emergency_contact_phone" id="emergency_contact_phone" maxlength="11"
+                                   placeholder="e.g., 0198765432">
+                        </div>
+                    </div>
+
+                    <!-- Account Security -->
+                    <div class="section-divider">Account Security</div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="password">Password</label>
+                            <div class="password-wrapper">
+                                <input type="password" name="password" id="password" 
+                                       placeholder="Min. 8 characters" required>
+                                <button type="button" class="toggle-btn" data-target="password">Show</button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="confirm_password">Confirm password</label>
+                            <div class="password-wrapper">
+                                <input type="password" name="confirm_password" id="confirm_password" 
+                                       placeholder="Re-enter password" required>
+                                <button type="button" class="toggle-btn" data-target="confirm_password">Show</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <ul class="field-hint-list">
+                        <li>Password must be at least 8 characters long</li>
+                        <li>Contain at least one uppercase letter</li>
+                        <li>Contain at least one number</li>
+                        <li>Contain at least one special character</li>
+                    </ul>
+
+                    <button type="submit" class="btn-login" id="registerBtn">
+                        <span>Create account</span>
+                        <span class="btn-arrow">&rsaquo;</span>
+                    </button>
+                </form>
+
+                <div class="register-prompt">
+                    Already have an account? <a href="login.html">Sign in here</a>
+                </div>
+
+                <div class="verification-notice">
+                    Your registration will be reviewed by the System Administrator. You can log in once your account status is approved.
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/register.js"></script>
+</body>
+</html>
