@@ -1,0 +1,79 @@
+/* Issue Penalty Page Styles */
+.issue-grid {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: 20px;
+    align-items: start;
+}
+
+.tariff-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.tariff-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 11px;
+    background-color: #f8fafb;
+    border: 1px solid #eef2f5;
+}
+
+.tariff-item strong {
+    display: block;
+    font-size: 0.84rem;
+    color: #111827;
+}
+
+.tariff-item span {
+    font-size: 0.74rem;
+    color: #6b7280;
+}
+
+.tariff-badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background-color: #e6f4f4;
+    color: #0b6e6e;
+    white-space: nowrap;
+}
+
+.tariff-badge.danger {
+    background-color: #fef2f2;
+    color: #b91c1c;
+}
+
+.preview-box {
+    background-color: #fbfdfd;
+    border: 1px dashed #b5dfdf;
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.preview-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.82rem;
+    color: #6b7280;
+}
+
+.preview-row strong {
+    color: #111827;
+}
+
+@media (max-width: 980px) {
+    .issue-grid {
+        grid-template-columns: 1fr;
+    }
+}

@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Penalty Dashboard | MyFKLab - UMPSA Faculty of Computing</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../shared/css/layout.css">
+    <link rel="stylesheet" href="penaltydboard.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Left Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <img src="../shared/assets/ump;logo.png" alt="UMPSA Logo" class="brand-logo-img">
+                <div>
+                    <span class="brand-title">MyFKLab</span>
+                    <span class="brand-sub">Faculty of Computing</span>
+                </div>
+            </div>
+            <div class="brand-gold-bar"></div>
+
+            <nav class="sidebar-nav" id="sidebarNav">
+                <div class="nav-group-label">Overview</div>
+                <a href="penaltydboard.html" class="nav-item active">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                        <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                        <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+                        <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                    </svg>
+                    <span>Penalty Dashboard</span>
+                </a>
+
+                <div class="nav-group-label">Penalty Management</div>
+                <a href="penaltylist.html" class="nav-item">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                    </svg>
+                    <span>Penalty List</span>
+                    <span class="nav-badge" id="sidebarUnpaidBadge">4</span>
+                </a>
+                <a href="penaltyissue.html" class="nav-item">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="8" x2="12" y2="16"></line>
+                        <line x1="8" y1="12" x2="16" y2="12"></line>
+                    </svg>
+                    <span>Issue Penalty</span>
+                </a>
+                <a href="penaltydetails.html" class="nav-item">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <path d="M9 15l2 2 4-4"></path>
+                    </svg>
+                    <span>Penalty Details</span>
+                </a>
+
+                <div class="nav-group-label">Student Portal</div>
+                <a href="penaltymy.html" class="nav-item">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                        <line x1="12" y1="9" x2="12" y2="13"></line>
+                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                    </svg>
+                    <span>My Penalties</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="main-wrapper">
+            <header class="topbar">
+                <span class="topbar-crumb">Penalty Dashboard</span>
+
+                <div class="user-menu-wrapper" id="userMenuWrapper">
+                    <div class="user-profile-box">
+                        <div class="user-text">
+                            <span class="user-name" id="userName">Ahmad Faiz</span>
+                            <span class="user-role-sub" id="userRole">Lab Technical Staff</span>
+                        </div>
+                        <button type="button" class="user-avatar-btn" id="userAvatar" aria-haspopup="true" aria-expanded="false" title="Account menu">AF</button>
+                    </div>
+
+                    <div class="user-dropdown" id="userDropdown" role="menu">
+                        <a href="penaltymy.html" class="dropdown-item" role="menuitem">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="12" cy="7" r="4"></circle>
+                            </svg>
+                            <span>My Penalties</span>
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <button type="button" id="logoutBtn" class="dropdown-item danger" role="menuitem">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                                <polyline points="16 17 21 12 16 7"></polyline>
+                                <line x1="21" y1="12" x2="9" y2="12"></line>
+                            </svg>
+                            <span>Log out</span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <main class="content-area">
+                <!-- Page Header -->
+                <div class="page-header-row">
+                    <div>
+                        <span class="portal-eyebrow">MODULE 4 &bull; PENALTY &amp; DEMERIT SYSTEM</span>
+                        <h1>Penalty Dashboard</h1>
+                        <p>Monitor lab violations, demerit point enforcement, and outstanding student fines.</p>
+                    </div>
+                    <div class="header-btn-group">
+                        <a href="penaltylist.html" class="btn-secondary">View all penalties</a>
+                        <a href="penaltyissue.html" class="btn-gold">+ Issue new penalty</a>
+                    </div>
+                </div>
+
+                <!-- KPI Summary Cards -->
+                <section class="kpi-grid">
+                    <div class="kpi-card accent-teal">
+                        <span class="kpi-label">Total penalties issued</span>
+                        <strong class="kpi-value" id="kpiTotalPenalties">18</strong>
+                        <span class="kpi-meta">Recorded violations this semester</span>
+                    </div>
+
+                    <div class="kpi-card accent-gold">
+                        <span class="kpi-label">Unpaid penalties</span>
+                        <strong class="kpi-value" id="kpiUnpaidPenalties">4</strong>
+                        <span class="kpi-meta">Awaiting student settlement</span>
+                    </div>
+
+                    <div class="kpi-card accent-teal">
+                        <span class="kpi-label">Total fines collected</span>
+                        <strong class="kpi-value" id="kpiCollectedFines">RM 420</strong>
+                        <span class="kpi-meta">Verified &amp; settled receipts</span>
+                    </div>
+
+                    <div class="kpi-card accent-gold">
+                        <span class="kpi-label">Active enforcements</span>
+                        <strong class="kpi-value" id="kpiActiveEnforcements">3</strong>
+                        <span class="kpi-meta">Students under borrowing restriction</span>
+                    </div>
+                </section>
+
+                <!-- Enforcement Policy Banner -->
+                <section class="panel-card">
+                    <div class="panel-header">
+                        <div>
+                            <h3>Demerit &amp; enforcement policy</h3>
+                            <p class="panel-sub">Standard FK lab compliance thresholds applied across student accounts</p>
+                        </div>
+                    </div>
+                    <ul class="policy-list">
+                        <li>Late Return: +5 demerit points &amp; RM 10.00/day fine</li>
+                        <li>Lab Policy Breach: +10 demerit points &amp; RM 25.00 fine</li>
+                        <li>Hardware Damage / Loss: +20 demerit points &amp; replacement cost</li>
+                        <li>15+ Points: 14-day lab booking &amp; loan suspension</li>
+                    </ul>
+                </section>
+
+                <!-- Graphical Reports -->
+                <section class="charts-grid">
+                    <div class="panel-card">
+                        <div class="panel-header">
+                            <div>
+                                <h3>Penalties by violation type</h3>
+                                <p class="panel-sub">Distribution of recorded lab offences</p>
+                            </div>
+                            <span class="query-tag">Summary</span>
+                        </div>
+                        <div class="chart-box">
+                            <canvas id="violationChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="panel-card">
+                        <div class="panel-header">
+                            <div>
+                                <h3>Payment &amp; settlement status</h3>
+                                <p class="panel-sub">Breakdown of paid, unpaid, and overdue fines</p>
+                            </div>
+                            <span class="query-tag">Live Status</span>
+                        </div>
+                        <div class="chart-box">
+                            <canvas id="paymentStatusChart"></canvas>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Recent Penalties & High Demerit Students -->
+                <section class="tables-grid">
+                    <div class="panel-card">
+                        <div class="panel-header">
+                            <div>
+                                <h3>Recent penalty records</h3>
+                                <p class="panel-sub">Latest penalties issued to FK students</p>
+                            </div>
+                            <a href="penaltylist.html" class="btn-soft-teal">Manage all</a>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Student</th>
+                                        <th>Violation</th>
+                                        <th>Fine (RM)</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recentPenaltiesBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="panel-card">
+                        <div class="panel-header">
+                            <div>
+                                <h3>Students under enforcement</h3>
+                                <p class="panel-sub">Accounts with active demerit restrictions</p>
+                            </div>
+                            <a href="penaltylist.html" class="btn-soft-teal">View list</a>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Student</th>
+                                        <th>Points</th>
+                                        <th>Enforcement</th>
+                                        <th>End date</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="enforcementBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+
+        <!-- Floating Help Button -->
+        <div class="help-widget">
+            <div class="help-tooltip" id="helpTooltip" role="tooltip">
+                <strong>MyFKLab ManagePenalty</strong>
+                <p>Use the left navigation menu to review penalty analytics, manage student penalty records, or issue a new penalty.</p>
+            </div>
+            <button type="button" class="help-fab" id="helpFab" aria-label="Penalty dashboard help">?</button>
+        </div>
+    </div>
+
+    <script src="../shared/js/layout.js"></script>
+    <script src="penaltydboard.js"></script>
+</body>
+</html>

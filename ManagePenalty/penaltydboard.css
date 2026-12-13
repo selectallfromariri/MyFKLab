@@ -1,0 +1,45 @@
+/* Penalty Dashboard Page Styles */
+.policy-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 28px;
+    list-style: none;
+    font-size: 0.84rem;
+    color: #374151;
+}
+
+.policy-list li {
+    position: relative;
+    padding-left: 16px;
+}
+
+.policy-list li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 7px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: #0b6e6e;
+}
+
+.charts-grid,
+.tables-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+}
+
+.chart-box {
+    position: relative;
+    height: 250px;
+    width: 100%;
+}
+
+@media (max-width: 1080px) {
+    .charts-grid,
+    .tables-grid {
+        grid-template-columns: 1fr;
+    }
+}
