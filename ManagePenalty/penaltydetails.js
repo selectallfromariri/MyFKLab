@@ -1,39 +1,20 @@
-// Penalty Details, QR Receipt Generation & Actions
+// Penalty Details & QR Receipt Connected to penaltydetails.php
 document.addEventListener('DOMContentLoaded', () => {
-    const recordsById = {
-        'PEN-1042': {
-            id: 'PEN-1042', student: 'Nurul Aina', matric: 'CB22045',
-            violation: 'Late Return', borrowing: 'IoT Kits',
-            points: 5, totalPoints: 15, enforcement: 'Booking Restricted', endDate: '2026-12-22',
-            fine: 20.00, dueDate: '2026-12-18', status: 'Unpaid',
-            remarks: 'Equipment returned 2 days past scheduled return slot without prior extension approval.'
-        },
-        'PEN-1041': {
-            id: 'PEN-1041', student: 'Muhammad Haziq', matric: 'CA21088',
-            violation: 'Hardware Damage Loss', borrowing: 'VR Headsets',
-            points: 20, totalPoints: 25, enforcement: 'Loan Suspended', endDate: '2026-12-28',
-            fine: 150.00, dueDate: '2026-12-08', status: 'Overdue',
-            remarks: 'Controller strap damaged and missing USB-C charging cable upon return inspection.'
-        },
-        'PEN-1040': {
-            id: 'PEN-1040', student: 'Siti Khadijah', matric: 'CD23012',
-            violation: 'Lab Policy Breach', borrowing: 'Testing Tools',
-            points: 10, totalPoints: 10, enforcement: 'Warning Only', endDate: '—',
-            fine: 25.00, dueDate: '2026-12-10', status: 'Paid',
-            remarks: 'Food and beverages brought into Networking Lab workstation area.'
-        }
-    };
+    const { applyUserSession, handleAuthRedirect } = window.MyFKLabLayout;
 
     const params = new URLSearchParams(window.location.search);
-    const idParam = params.get('id') || 'PEN-1042';
-    const record = recordsById[idParam] || { ...recordsById['PEN-1042'], id: idParam };
+    const idParam = params.get('id');
+    const qrParam = params.get('qr');
 
     const statusPill = document.getElementById('detailStatusPill');
+    const backBtn = document.getElementById('backToListBtn');
     const markPaidBtn = document.getElementById('markPaidBtn');
+    const editLink = document.getElementById('editPenaltyLink');
     const deleteBtn = document.getElementById('deletePenaltyBtn');
     const printBtn = document.getElementById('printReceiptBtn');
     const alertBanner = document.getElementById('alertBanner');
-    const editLink = document.getElementById('editPenaltyLink');
+
+    let currentPenaltyId = null;
 
     function showAlert(msg, type = 'success') {
         alertBanner.textContent = msg;
@@ -58,58 +39,152 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    function populate() {
-        document.getElementById('detailHeading').textContent = `Penalty details • ${record.id}`;
-        document.getElementById('detailTotalPoints').textContent = `${record.totalPoints} pts`;
-        document.getElementById('detailEnforcement').textContent = record.enforcement;
-        document.getElementById('detailEndDate').textContent = record.endDate;
+    function applyPermissions(permissions, penaltyId) {
+        const canEdit = Boolean(permissions && permissions.can_edit);
+        const canDelete = Boolean(permissions && permissions.can_delete);
+        const canMarkPaid = Boolean(permissions && permissions.can_mark_paid);
 
-        document.getElementById('detailId').textContent = record.id;
-        document.getElementById('detailStudent').textContent = `${record.student} (${record.matric})`;
-        document.getElementById('detailViolation').textContent = record.violation;
-        document.getElementById('detailBorrowing').textContent = record.borrowing;
-        document.getElementById('detailPoints').textContent = `+${record.points} points`;
-        document.getElementById('detailFine').textContent = `RM ${record.fine.toFixed(2)}`;
-        document.getElementById('detailDueDate').textContent = record.dueDate;
-        document.getElementById('detailRemarks').textContent = record.remarks;
+        if (!canEdit && editLink) editLink.remove();
+        if (!canDelete && deleteBtn) deleteBtn.remove();
+        if (!canMarkPaid && markPaidBtn) markPaidBtn.remove();
 
-        if (editLink) editLink.href = `penaltyissue.html?edit=${record.id}`;
+        if (!canEdit && backBtn) {
+            backBtn.href = 'penaltymy.html';
+            backBtn.innerHTML = '&larr; Back to My Penalties';
+        }
 
-        statusPill.textContent = record.status;
-        statusPill.className = `status-pill ${record.status.toLowerCase()}`;
+        if (canEdit && editLink) {
+            editLink.style.display = 'inline-flex';
+            editLink.href = `penaltyissue.html?edit=${penaltyId}`;
+        }
+        if (canDelete && deleteBtn) {
+            deleteBtn.style.display = 'inline-flex';
+        }
+        if (canMarkPaid && markPaidBtn) {
+            markPaidBtn.style.display = 'inline-flex';
+        }
+    }
 
-        document.getElementById('qrReceiptCode').textContent = record.id;
-        document.getElementById('qrStudentDisplay').textContent = `${record.student} • ${record.matric}`;
-        document.getElementById('qrMetaDisplay').textContent = `RM ${record.fine.toFixed(2)} • ${record.status}`;
+    function populate(data) {
+        const p = data.penalty;
+        const summary = data.summary || {};
+        currentPenaltyId = Number(p.penalty_id);
 
-        renderQr(`MYFKLAB|${record.id}|${record.matric}|RM${record.fine.toFixed(2)}|${record.status}`);
+        const code = p.qr_code || `PEN-${p.penalty_id}`;
+        const displayStatus = p.display_status || p.payment_status;
 
-        if (record.status === 'Paid' && markPaidBtn) {
+        document.getElementById('detailHeading').textContent = `Penalty details • ${code}`;
+        document.getElementById('detailTotalPoints').textContent = `${Number(summary.total_points || 0)} pts`;
+        document.getElementById('detailEnforcement').textContent = summary.enforcement_type || 'No active enforcement';
+        document.getElementById('detailEndDate').textContent = summary.end_date || '—';
+
+        document.getElementById('detailId').textContent = code;
+        document.getElementById('detailStudent').textContent = p.matric_number
+            ? `${p.student_name} (${p.matric_number})`
+            : p.student_name;
+        document.getElementById('detailViolation').textContent = p.violation_name;
+        document.getElementById('detailBorrowing').textContent = p.equipment_name
+            ? `#${p.borrowing_id} • ${p.equipment_name}`
+            : 'Lab Conduct (No equipment loan)';
+        document.getElementById('detailPoints').textContent = `+${Number(p.demerit_points)} points`;
+        document.getElementById('detailFine').textContent = `RM ${Number(p.fine_amount).toFixed(2)}`;
+        document.getElementById('detailDueDate').textContent = p.due_date;
+        document.getElementById('detailIssuer').textContent = `${p.issued_by_name} (${p.issued_by_role})`;
+        document.getElementById('detailRemarks').textContent = p.remarks || 'No additional remarks recorded.';
+
+        statusPill.textContent = displayStatus;
+        statusPill.className = `status-pill ${displayStatus.toLowerCase()}`;
+
+        document.getElementById('qrReceiptCode').textContent = code;
+        document.getElementById('qrStudentDisplay').textContent = p.matric_number
+            ? `${p.student_name} • ${p.matric_number}`
+            : p.student_name;
+        document.getElementById('qrMetaDisplay').textContent = `RM ${Number(p.fine_amount).toFixed(2)} • ${displayStatus}`;
+
+        renderQr(`${code}|${p.matric_number || p.student_id}|RM${Number(p.fine_amount).toFixed(2)}|${displayStatus}`);
+
+        if (p.payment_status === 'Paid' && markPaidBtn && document.body.contains(markPaidBtn)) {
             markPaidBtn.disabled = true;
             markPaidBtn.textContent = 'Already Paid';
             markPaidBtn.style.opacity = '0.6';
         }
     }
 
+    let query = '';
+    if (idParam) query = `?id=${encodeURIComponent(idParam)}`;
+    else if (qrParam) query = `?qr=${encodeURIComponent(qrParam)}`;
+
+    fetch(`penaltydetails.php${query}`)
+        .then(res => res.json())
+        .then(data => {
+            if (handleAuthRedirect(data)) return;
+
+            applyUserSession(data.user, 'penaltydetails');
+
+            if (data.status === 'empty') {
+                applyPermissions(data.permissions, 0);
+                showAlert(data.message || 'No penalty records found.', 'error');
+                return;
+            }
+
+            if (data.status !== 'success' || !data.penalty) {
+                showAlert(data.message || 'Unable to load penalty details.', 'error');
+                return;
+            }
+
+            applyPermissions(data.permissions, data.penalty.penalty_id);
+            populate(data);
+        })
+        .catch(() => {
+            showAlert('Network error loading penalty details.', 'error');
+        });
+
     if (markPaidBtn) {
         markPaidBtn.addEventListener('click', () => {
-            record.status = 'Paid';
-            populate();
-            showAlert(`Penalty ${record.id} marked as Paid.`, 'success');
+            if (!currentPenaltyId) return;
+            fetch('penaltydetails.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'mark_paid', penalty_id: currentPenaltyId }),
+            })
+                .then(res => res.json())
+                .then(resp => {
+                    if (handleAuthRedirect(resp)) return;
+                    if (resp.status === 'success') {
+                        showAlert(resp.message || 'Penalty marked as Paid.', 'success');
+                        setTimeout(() => window.location.reload(), 700);
+                    } else {
+                        showAlert(resp.message || 'Action not permitted.', 'error');
+                    }
+                })
+                .catch(() => showAlert('Network error updating penalty.', 'error'));
         });
     }
 
     if (deleteBtn) {
         deleteBtn.addEventListener('click', () => {
-            if (confirm(`Delete penalty record ${record.id}?`)) {
-                window.location.href = 'penaltylist.html';
-            }
+            if (!currentPenaltyId) return;
+            if (!confirm('Are you sure you want to delete this penalty record?')) return;
+
+            fetch('penaltydetails.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'delete', penalty_id: currentPenaltyId }),
+            })
+                .then(res => res.json())
+                .then(resp => {
+                    if (handleAuthRedirect(resp)) return;
+                    if (resp.status === 'success') {
+                        window.location.href = resp.redirect || 'penaltylist.html';
+                    } else {
+                        showAlert(resp.message || 'Failed to delete penalty.', 'error');
+                    }
+                })
+                .catch(() => showAlert('Network error deleting penalty.', 'error'));
         });
     }
 
     if (printBtn) {
         printBtn.addEventListener('click', () => window.print());
     }
-
-    populate();
 });

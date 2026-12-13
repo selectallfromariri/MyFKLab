@@ -1,15 +1,8 @@
-// Penalty List Filtering & Record Actions
+// Penalty List Connected to penaltylist.php
 document.addEventListener('DOMContentLoaded', () => {
-    const samplePenalties = [
-        { id: 'PEN-1042', student: 'Nurul Aina', matric: 'CB22045', violation: 'Late Return', points: 5, fine: 20.00, status: 'Unpaid', dueDate: '2026-12-18' },
-        { id: 'PEN-1041', student: 'Muhammad Haziq', matric: 'CA21088', violation: 'Hardware Damage Loss', points: 20, fine: 150.00, status: 'Overdue', dueDate: '2026-12-08' },
-        { id: 'PEN-1040', student: 'Siti Khadijah', matric: 'CD23012', violation: 'Lab Policy Breach', points: 10, fine: 25.00, status: 'Paid', dueDate: '2026-12-10' },
-        { id: 'PEN-1039', student: 'Daniel Tan', matric: 'CB22109', violation: 'Late Return', points: 5, fine: 10.00, status: 'Paid', dueDate: '2026-12-05' },
-        { id: 'PEN-1038', student: 'Farah Nadia', matric: 'CD22071', violation: 'Lab Policy Breach', points: 10, fine: 25.00, status: 'Unpaid', dueDate: '2026-12-20' },
-        { id: 'PEN-1037', student: 'Aiman Hakim', matric: 'CA22014', violation: 'Hardware Damage Loss', points: 20, fine: 200.00, status: 'Overdue', dueDate: '2026-12-01' }
-    ];
+    const { escapeHtml, applyUserSession, handleAuthRedirect } = window.MyFKLabLayout;
 
-    let records = [...samplePenalties];
+    let records = [];
     let activeTabStatus = 'All';
 
     const tableBody = document.getElementById('penaltyTableBody');
@@ -31,9 +24,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function updateKpis() {
         const total = records.length;
-        const unpaid = records.filter(r => r.status === 'Unpaid').length;
-        const overdue = records.filter(r => r.status === 'Overdue').length;
-        const paid = records.filter(r => r.status === 'Paid').length;
+        const unpaid = records.filter(r => r.display_status === 'Unpaid').length;
+        const overdue = records.filter(r => r.display_status === 'Overdue').length;
+        const paid = records.filter(r => r.display_status === 'Paid').length;
 
         document.getElementById('statTotalPenalties').textContent = total;
         document.getElementById('statUnpaidPenalties').textContent = unpaid;
@@ -48,19 +41,29 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    function populateViolationOptions(violations) {
+        if (!violationSelect || !violations) return;
+        violationSelect.innerHTML = '<option value="All">All violation types</option>' +
+            violations.map(v => `<option value="${escapeHtml(v.type_name)}">${escapeHtml(v.type_name)}</option>`).join('');
+    }
+
     function renderTable() {
         const q = (searchInput.value || '').trim().toLowerCase();
         const violationVal = violationSelect.value;
         const paymentVal = paymentSelect.value;
 
         const filtered = records.filter(item => {
-            const matchesTab = activeTabStatus === 'All' || item.status === activeTabStatus;
-            const matchesPayment = paymentVal === 'All' || item.status === paymentVal;
-            const matchesViolation = violationVal === 'All' || item.violation === violationVal;
+            const status = item.display_status || item.payment_status;
+            const matchesTab = activeTabStatus === 'All' || status === activeTabStatus;
+            const matchesPayment = paymentVal === 'All' || status === paymentVal;
+            const matchesViolation = violationVal === 'All' || item.violation_name === violationVal;
+            const code = (item.qr_code || `PEN-${item.penalty_id}`).toLowerCase();
+            const matric = (item.matric_number || '').toLowerCase();
             const matchesSearch = !q ||
-                item.id.toLowerCase().includes(q) ||
-                item.student.toLowerCase().includes(q) ||
-                item.matric.toLowerCase().includes(q);
+                code.includes(q) ||
+                String(item.penalty_id).includes(q) ||
+                (item.student_name || '').toLowerCase().includes(q) ||
+                matric.includes(q);
             return matchesTab && matchesPayment && matchesViolation && matchesSearch;
         });
 
@@ -70,23 +73,25 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         tableBody.innerHTML = filtered.map(item => {
-            const statusClass = item.status.toLowerCase();
+            const status = item.display_status || item.payment_status;
+            const statusClass = status.toLowerCase();
+            const code = item.qr_code || `PEN-${item.penalty_id}`;
             return `
                 <tr>
-                    <td><span class="serial-badge">${item.id}</span></td>
+                    <td><span class="serial-badge">${escapeHtml(code)}</span></td>
                     <td>
-                        <span class="cell-primary">${item.student}</span>
-                        <span class="cell-secondary">${item.matric} &bull; Due ${item.dueDate}</span>
+                        <span class="cell-primary">${escapeHtml(item.student_name)}</span>
+                        <span class="cell-secondary">${escapeHtml(item.matric_number || 'No matric')} &bull; Due ${escapeHtml(item.due_date)}</span>
                     </td>
-                    <td>${item.violation}</td>
-                    <td><span class="points-chip">${item.points} pts</span></td>
-                    <td><span class="fine-amount">RM ${item.fine.toFixed(2)}</span></td>
-                    <td><span class="status-pill ${statusClass}">${item.status}</span></td>
+                    <td>${escapeHtml(item.violation_name)}</td>
+                    <td><span class="points-chip">${Number(item.demerit_points)} pts</span></td>
+                    <td><span class="fine-amount">RM ${Number(item.fine_amount).toFixed(2)}</span></td>
+                    <td><span class="status-pill ${statusClass}">${escapeHtml(status)}</span></td>
                     <td>
                         <div class="table-actions">
-                            <a href="penaltydetails.html?id=${item.id}" class="btn-xs btn-xs-teal">View</a>
-                            <a href="penaltyissue.html?edit=${item.id}" class="btn-xs btn-xs-gold">Edit</a>
-                            <button type="button" class="btn-xs btn-xs-red delete-penalty-btn" data-id="${item.id}">Delete</button>
+                            <a href="penaltydetails.html?id=${item.penalty_id}" class="btn-xs btn-xs-teal">View</a>
+                            <a href="penaltyissue.html?edit=${item.penalty_id}" class="btn-xs btn-xs-gold">Edit</a>
+                            <button type="button" class="btn-xs btn-xs-red delete-penalty-btn" data-id="${item.penalty_id}" data-code="${escapeHtml(code)}">Delete</button>
                         </div>
                     </td>
                 </tr>
@@ -95,13 +100,28 @@ document.addEventListener('DOMContentLoaded', () => {
 
         document.querySelectorAll('.delete-penalty-btn').forEach(btn => {
             btn.addEventListener('click', () => {
-                const targetId = btn.getAttribute('data-id');
-                if (confirm(`Delete penalty record ${targetId}?`)) {
-                    records = records.filter(r => r.id !== targetId);
-                    updateKpis();
-                    renderTable();
-                    showAlert(`Penalty record ${targetId} removed.`, 'success');
-                }
+                const targetId = Number(btn.getAttribute('data-id'));
+                const targetCode = btn.getAttribute('data-code');
+                if (!confirm(`Delete penalty record ${targetCode}?`)) return;
+
+                fetch('penaltylist.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'delete', penalty_id: targetId })
+                })
+                    .then(res => res.json())
+                    .then(resp => {
+                        if (handleAuthRedirect(resp)) return;
+                        if (resp.status === 'success') {
+                            records = records.filter(r => Number(r.penalty_id) !== targetId);
+                            updateKpis();
+                            renderTable();
+                            showAlert(resp.message || `Penalty ${targetCode} deleted.`, 'success');
+                        } else {
+                            showAlert(resp.message || 'Failed to delete penalty.', 'error');
+                        }
+                    })
+                    .catch(() => showAlert('Network error while deleting penalty.', 'error'));
             });
         });
     }
@@ -138,6 +158,22 @@ document.addEventListener('DOMContentLoaded', () => {
         renderTable();
     });
 
-    updateKpis();
-    renderTable();
+    // Load initial data from penaltylist.php
+    fetch('penaltylist.php')
+        .then(res => res.json())
+        .then(data => {
+            if (handleAuthRedirect(data)) return;
+            if (data.status !== 'success') {
+                showAlert(data.message || 'Unable to load penalty list.', 'error');
+                return;
+            }
+            applyUserSession(data.user, 'penaltylist');
+            populateViolationOptions(data.violations);
+            records = data.penalties || [];
+            updateKpis();
+            renderTable();
+        })
+        .catch(() => {
+            tableBody.innerHTML = '<tr><td colspan="7" class="empty-cell">Failed to load penalty records.</td></tr>';
+        });
 });
