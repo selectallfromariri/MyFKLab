@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Management | MyFKLab - UMPSA Faculty of Computing</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/user_management.css?v=1">
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Left Sticky Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <img src="../../shared/assets/umpsa-logo.png" alt="UMPSA Logo" class="brand-logo-img">
+                <div>
+                    <span class="brand-title">MyFKLab</span>
+                    <span class="brand-sub">Faculty of Computing</span>
+                </div>
+            </div>
+            <div class="brand-gold-bar"></div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-group-label">Overview</div>
+                <a href="dashboard.html" class="nav-item">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                        <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                        <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+                        <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                    </svg>
+                    <span>Dashboard</span>
+                </a>
+
+                <div class="nav-group-label">Administration</div>
+                <a href="user_management.html" class="nav-item active">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                    <span>Users</span>
+                    <span class="nav-badge" id="sidebarPendingBadge" style="display:none;">0</span>
+                </a>
+                <a href="equipment.html" class="nav-item">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                        <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                        <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                    </svg>
+                    <span>Equipment</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="main-wrapper">
+            <!-- Top Sticky Utility Header -->
+            <header class="topbar">
+                <span class="topbar-crumb">User management</span>
+
+                <div class="user-menu-wrapper" id="userMenuWrapper">
+                    <div class="user-profile-box">
+                        <div class="user-text">
+                            <span class="user-name" id="topUserName">Loading...</span>
+                            <span class="user-role-sub" id="topUserRole">System Administrator</span>
+                        </div>
+                        <button type="button" class="user-avatar-btn" id="userAvatar" aria-haspopup="true" aria-expanded="false" title="Account menu">FK</button>
+                    </div>
+
+                    <div class="user-dropdown" id="userDropdown" role="menu">
+                        <a href="profile.html" class="dropdown-item" role="menuitem">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="12" cy="7" r="4"></circle>
+                            </svg>
+                            <span>Manage profile</span>
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <button type="button" id="logoutBtn" class="dropdown-item danger" role="menuitem">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                                <polyline points="16 17 21 12 16 7"></polyline>
+                                <line x1="21" y1="12" x2="9" y2="12"></line>
+                            </svg>
+                            <span>Log out</span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content Body -->
+            <main class="content-area">
+                <!-- Page Header -->
+                <div class="page-header-row">
+                    <div>
+                        <span class="portal-eyebrow">SYSTEM ADMINISTRATION</span>
+                        <h1>User management</h1>
+                        <p>Verify student registrations, inspect verification documents, and manage FK staff accounts.</p>
+                    </div>
+                    <button type="button" class="btn-gold" id="openCreateStaffBtn">+ Add staff account</button>
+                </div>
+
+                <!-- Feedback Banner -->
+                <div class="alert-banner" id="alertBanner" role="alert"></div>
+
+                <!-- KPI Strip -->
+                <section class="kpi-grid">
+                    <div class="kpi-card accent-teal">
+                        <span class="kpi-label">Total users</span>
+                        <strong class="kpi-value" id="statTotalUsers">0</strong>
+                        <span class="kpi-meta">Registered students &amp; staff</span>
+                    </div>
+                    <div class="kpi-card accent-gold">
+                        <span class="kpi-label">Pending verifications</span>
+                        <strong class="kpi-value" id="statPendingUsers">0</strong>
+                        <span class="kpi-meta">Awaiting admin approval</span>
+                    </div>
+                    <div class="kpi-card accent-teal">
+                        <span class="kpi-label">Approved students</span>
+                        <strong class="kpi-value" id="statApprovedStudents">0</strong>
+                        <span class="kpi-meta">Active student accounts</span>
+                    </div>
+                    <div class="kpi-card accent-gold">
+                        <span class="kpi-label">Faculty staff</span>
+                        <strong class="kpi-value" id="statStaffCount">0</strong>
+                        <span class="kpi-meta">Technical &amp; admin roles</span>
+                    </div>
+                </section>
+
+                <!-- Users Directory Table Card -->
+                <section class="panel-card">
+                    <div class="toolbar-row">
+                        <div class="filter-tabs" id="statusFilterTabs">
+                            <button type="button" class="filter-tab active" data-filter="All">All users</button>
+                            <button type="button" class="filter-tab" data-filter="Pending">Pending</button>
+                            <button type="button" class="filter-tab" data-filter="Approved">Approved</button>
+                            <button type="button" class="filter-tab" data-filter="Rejected">Rejected</button>
+                        </div>
+
+                        <div class="search-controls">
+                            <select id="roleFilterSelect" class="filter-select" aria-label="Filter by role">
+                                <option value="All">All roles</option>
+                                <option value="Student">Student</option>
+                                <option value="Lab Technical Staff">Lab Technical Staff</option>
+                                <option value="System Administrator">System Administrator</option>
+                                <option value="Lab Administrator">Lab Administrator</option>
+                            </select>
+                            <input type="text" id="searchInput" class="search-input" placeholder="Search name, email, or matric no...">
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Role</th>
+                                    <th>Matric / ID</th>
+                                    <th>Documents</th>
+                                    <th>Account status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody">
+                                <tr><td colspan="6" class="empty-cell">Loading user records...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </main>
+        </div>
+
+        <!-- =========================================================
+             MODAL 1: REVIEW STUDENT & DOCUMENTS
+             ========================================================= -->
+        <div class="modal-backdrop" id="reviewModal" aria-hidden="true">
+            <div class="modal-card modal-lg" role="dialog" aria-labelledby="reviewModalTitle">
+                <div class="modal-header">
+                    <div>
+                        <h3 id="reviewModalTitle">Verify student account &amp; documents</h3>
+                        <p class="modal-sub">Inspect student profile details and submitted verification files before updating status.</p>
+                    </div>
+                    <button type="button" class="btn-icon-close" data-close-modal="reviewModal">&times;</button>
+                </div>
+
+                <div class="review-details-grid" id="reviewStudentInfo"></div>
+
+                <h4 class="modal-section-title">Submitted verification documents</h4>
+                <div class="review-docs-list" id="reviewDocsList"></div>
+
+                <div class="modal-actions space-between">
+                    <button type="button" class="btn-secondary" data-close-modal="reviewModal">Close</button>
+                    <div class="action-btn-group">
+                        <button type="button" class="btn-danger-outline" id="btnRejectStudent">Reject account</button>
+                        <button type="button" class="btn-teal" id="btnApproveStudent">Approve &amp; verify</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             MODAL 2: CREATE STAFF / ADMIN ACCOUNT
+             ========================================================= -->
+        <div class="modal-backdrop" id="createStaffModal" aria-hidden="true">
+            <div class="modal-card" role="dialog" aria-labelledby="createStaffTitle">
+                <div class="modal-header">
+                    <div>
+                        <h3 id="createStaffTitle">Create FK staff account</h3>
+                        <p class="modal-sub">Register a new Lab Technical Staff, Lab Administrator, or System Administrator.</p>
+                    </div>
+                    <button type="button" class="btn-icon-close" data-close-modal="createStaffModal">&times;</button>
+                </div>
+
+                <form id="createStaffForm">
+                    <div class="form-stack">
+                        <div class="form-group">
+                            <label for="staffName">Full name</label>
+                            <input type="text" id="staffName" class="form-control" placeholder="e.g. Ts. Ahmad bin Zulkifli" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="staffEmail">UMPSA staff email</label>
+                            <input type="email" id="staffEmail" class="form-control" placeholder="e.g. ahmad@umpsa.edu.my" required>
+                        </div>
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label for="staffPhone">Phone number</label>
+                                <input type="text" id="staffPhone" class="form-control" placeholder="+60 12-345 6789">
+                            </div>
+                            <div class="form-group">
+                                <label for="staffRoleId">Staff role</label>
+                                <select id="staffRoleId" class="form-control" required></select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="staffPassword">Temporary password</label>
+                            <input type="password" id="staffPassword" class="form-control" placeholder="Minimum 6 characters" minlength="6" required>
+                        </div>
+                    </div>
+
+                    <div class="modal-actions">
+                        <button type="button" class="btn-secondary" data-close-modal="createStaffModal">Cancel</button>
+                        <button type="submit" class="btn-teal" id="submitCreateStaffBtn">Create account</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             MODAL 3: EDIT USER PROFILE (ADMIN CRUD)
+             ========================================================= -->
+        <div class="modal-backdrop" id="editUserModal" aria-hidden="true">
+            <div class="modal-card" role="dialog" aria-labelledby="editUserTitle">
+                <div class="modal-header">
+                    <div>
+                        <h3 id="editUserTitle">Edit user details</h3>
+                        <p class="modal-sub">Update user account information, role, or status.</p>
+                    </div>
+                    <button type="button" class="btn-icon-close" data-close-modal="editUserModal">&times;</button>
+                </div>
+
+                <form id="editUserForm">
+                    <input type="hidden" id="editUserId">
+                    <div class="form-stack">
+                        <div class="form-group">
+                            <label for="editName">Full name</label>
+                            <input type="text" id="editName" class="form-control" required>
+                        </div>
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label for="editEmail">University email</label>
+                                <input type="email" id="editEmail" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="editPhone">Phone number</label>
+                                <input type="text" id="editPhone" class="form-control">
+                            </div>
+                        </div>
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label for="editRoleId">Account role</label>
+                                <select id="editRoleId" class="form-control" required></select>
+                            </div>
+                            <div class="form-group">
+                                <label for="editStatus">Account status</label>
+                                <select id="editStatus" class="form-control" required>
+                                    <option value="Approved">Approved</option>
+                                    <option value="Pending">Pending</option>
+                                    <option value="Rejected">Rejected</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div id="editStudentFields" class="form-stack" style="display:none;">
+                            <div class="form-grid-2">
+                                <div class="form-group">
+                                    <label for="editMatric">Matric number</label>
+                                    <input type="text" id="editMatric" class="form-control">
+                                </div>
+                                <div class="form-group">
+                                    <label for="editYear">Year of study</label>
+                                    <select id="editYear" class="form-control">
+                                        <option value="1">Year 1</option>
+                                        <option value="2">Year 2</option>
+                                        <option value="3">Year 3</option>
+                                        <option value="4">Year 4</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="editProgramId">Academic programme</label>
+                                <select id="editProgramId" class="form-control"></select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal-actions">
+                        <button type="button" class="btn-secondary" data-close-modal="editUserModal">Cancel</button>
+                        <button type="submit" class="btn-teal" id="submitEditUserBtn">Save changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/user_management.js?v=1"></script>
+</body>
+</html>
