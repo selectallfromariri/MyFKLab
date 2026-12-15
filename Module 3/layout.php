@@ -62,7 +62,7 @@ function renderLayoutStart(string $pageTitle, string $activeNav, string $flashMe
       </a>
 
       <div class="nav-section-label">Penalties</div>
-      <a class="nav-item" href="../module4/my_penalties.php" onclick="return checkOptionalLink(event, 'Penalties belong to Module 4.')">
+      <a class="nav-item" href="../ManagePenalty/penaltymy.html">
         <span class="nav-ico">⚠️</span><span>My penalties</span>
       </a>
     </nav>

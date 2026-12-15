@@ -6,7 +6,7 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-define('LOGIN_REDIRECT_URL', '../Module1/html/login.html');
+define('LOGIN_REDIRECT_URL', '../Module1/login.php');
 
 function jsonResponse(array $payload, int $statusCode = 200): void {
     http_response_code($statusCode);
@@ -223,7 +223,7 @@ if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === 'auth.php') {
         if (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest') {
             jsonResponse(['status' => 'success', 'redirect' => LOGIN_REDIRECT_URL]);
         }
-        header('Location: ../../Module1/html/login.html');
+        header('Location: ../../Module1/login.php');
         exit;
     }
 

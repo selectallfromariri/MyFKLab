@@ -342,6 +342,6 @@ if ($isAjax) {
         </div>
     </div>
 
-    <script src="js/dashboard.js"></script>
+    <script src="js/dashboard.js?v=2"></script>
 </body>
 </html>

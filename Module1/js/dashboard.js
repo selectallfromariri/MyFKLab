@@ -1,15 +1,15 @@
 // Module1/js/dashboard.js
 document.addEventListener('DOMContentLoaded', () => {
-    const userNameEl      = document.getElementById('userName');
-    const userRoleEl      = document.getElementById('userRole');
-    const userAvatarEl    = document.getElementById('userAvatar');
-    const userDropdown    = document.getElementById('userDropdown');
-    const pageTitleEl     = document.getElementById('pageTitle');
+    const userNameEl = document.getElementById('userName');
+    const userRoleEl = document.getElementById('userRole');
+    const userAvatarEl = document.getElementById('userAvatar');
+    const userDropdown = document.getElementById('userDropdown');
+    const pageTitleEl = document.getElementById('pageTitle');
     const privilegeListEl = document.getElementById('privilegeList');
-    const roleNavLinksEl  = document.getElementById('roleNavLinks');
-    const logoutBtn       = document.getElementById('logoutBtn');
-    const helpFab         = document.getElementById('helpFab');
-    const helpTooltip     = document.getElementById('helpTooltip');
+    const roleNavLinksEl = document.getElementById('roleNavLinks');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const helpFab = document.getElementById('helpFab');
+    const helpTooltip = document.getElementById('helpTooltip');
 
     // SVG Icons for Sidebar Items
     const icons = {
@@ -18,6 +18,7 @@ document.addEventListener('DOMContentLoaded', () => {
         staff: `<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle><path d="M12 14l2 2 4-4"></path></svg>`,
         equipment: `<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>`,
         penalty: `<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>`,
+        issuePenalty: `<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>`,
         report: `<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>`,
         docs: `<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>`
     };
@@ -53,6 +54,14 @@ document.addEventListener('DOMContentLoaded', () => {
                     items: [
                         { label: 'Equipment Records', href: 'equipment.php', icon: icons.equipment, badgeKey: 'pending_equipment' }
                     ]
+                },
+                {
+                    group: 'Penalty Management',
+                    items: [
+                        { label: 'Penalty Dashboard', href: '../ManagePenalty/penaltydboard.html', icon: icons.report },
+                        { label: 'Penalty List', href: '../ManagePenalty/penaltylist.html', icon: icons.penalty },
+                        { label: 'Issue Penalty', href: '../ManagePenalty/penaltyissue.html', icon: icons.issuePenalty }
+                    ]
                 }
             ]
         },
@@ -82,8 +91,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 {
                     group: 'Penalty Management',
                     items: [
-                        { label: 'Manage Penalties', href: '../Module4/manage_penalties.php', icon: icons.penalty },
-                        { label: 'Penalty Reports', href: '../Module4/penalty_reports.php', icon: icons.report }
+                        { label: 'Penalty Dashboard', href: '../ManagePenalty/penaltydboard.html', icon: icons.report },
+                        { label: 'Penalty List', href: '../ManagePenalty/penaltylist.html', icon: icons.penalty },
+                        { label: 'Issue Penalty', href: '../ManagePenalty/penaltyissue.html', icon: icons.issuePenalty }
                     ]
                 }
             ]
@@ -94,7 +104,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 'Manage lab venues, workstations & temporary closures (Module 2)',
                 'View lab reservation analytics & user profile'
             ],
-            sections: []
+            sections: [
+                {
+                    group: 'Penalty Management',
+                    items: [
+                        { label: 'Penalty Dashboard', href: '../ManagePenalty/penaltydboard.html', icon: icons.report },
+                        { label: 'Penalty List', href: '../ManagePenalty/penaltylist.html', icon: icons.penalty }
+                    ]
+                }
+            ]
         }
     };
 
@@ -166,9 +184,9 @@ document.addEventListener('DOMContentLoaded', () => {
             }).join('');
 
             // 2. Populate KPI Cards
-            document.getElementById('kpiApprovedUsers').textContent    = data.kpis.approved_users;
-            document.getElementById('kpiPendingStudents').textContent  = data.kpis.pending_students;
-            document.getElementById('kpiTotalEquipment').textContent   = data.kpis.total_equipment;
+            document.getElementById('kpiApprovedUsers').textContent = data.kpis.approved_users;
+            document.getElementById('kpiPendingStudents').textContent = data.kpis.pending_students;
+            document.getElementById('kpiTotalEquipment').textContent = data.kpis.total_equipment;
             document.getElementById('kpiPendingEquipment').textContent = data.kpis.pending_equipment;
 
             // 3. Render Charts (Chart.js)
