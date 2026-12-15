@@ -46,16 +46,16 @@ document.addEventListener('DOMContentLoaded', () => {
             const labelSpan = logoutBtn.querySelector('span');
             if (labelSpan) labelSpan.textContent = 'Logging out...';
 
-            fetch('../php/logout.php', {
+            fetch('logout.php', {
                 method: 'POST',
                 headers: { 'X-Requested-With': 'XMLHttpRequest' }
             })
                 .then(res => res.json())
                 .then(data => {
-                    window.location.href = data.redirect || 'login.html';
+                    window.location.href = data.redirect || 'login.php';
                 })
                 .catch(() => {
-                    window.location.href = '../php/logout.php';
+                    window.location.href = 'logout.php';
                 });
         });
     }
@@ -86,11 +86,13 @@ document.addEventListener('DOMContentLoaded', () => {
         schedMonthEl.textContent = now.toLocaleDateString('en-US', { month: 'short' }).toUpperCase();
     }
 
-    // 4. Fetch Session & Student Info from ../php/dashboard.php
-    fetch('../php/dashboard.php')
+    // 4. Fetch Session & Student Info from student_dashboard.php?ajax=1
+    fetch('student_dashboard.php?ajax=1', {
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    })
         .then(res => res.json())
         .then(data => {
-            if (data.status === 'unauthenticated') {
+            if (data.status === 'unauthenticated' || data.status === 'forbidden') {
                 window.location.href = data.redirect;
                 return;
             }
@@ -100,9 +102,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
-            // Redirect non-students to admin/staff dashboard.html
+            // Redirect non-students to dashboard.php
             if (data.user.role_name !== 'Student') {
-                window.location.href = 'dashboard.html';
+                window.location.href = 'dashboard.php';
                 return;
             }
 

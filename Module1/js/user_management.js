@@ -45,13 +45,13 @@ document.addEventListener('DOMContentLoaded', () => {
     if (logoutBtn) {
         logoutBtn.addEventListener('click', () => {
             if (!confirm('Are you sure you want to log out of MyFKLab?')) return;
-            fetch('../php/logout.php', {
+            fetch('logout.php', {
                 method: 'POST',
                 headers: { 'X-Requested-With': 'XMLHttpRequest' }
             })
                 .then(res => res.json())
-                .then(data => { window.location.href = data.redirect || 'login.html'; })
-                .catch(() => { window.location.href = '../php/logout.php'; });
+                .then(data => { window.location.href = data.redirect || 'login.php'; })
+                .catch(() => { window.location.href = 'logout.php'; });
         });
     }
 
@@ -78,13 +78,6 @@ document.addEventListener('DOMContentLoaded', () => {
             .replace(/"/g, '&quot;');
     }
 
-    // Resolve uploaded file paths safely from Module1/html/
-    function resolveDocUrl(filePath) {
-        if (!filePath) return '#';
-        if (/^(https?:\/\/|\/|\.\.\/)/i.test(filePath)) return filePath;
-        return `../../${filePath}`;
-    }
-
     function getStatusClass(status) {
         const s = (status || '').toLowerCase();
         if (s === 'approved' || s === 'verified') return 'approved';
@@ -104,11 +97,13 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('statStaffCount').textContent       = staffCount;
 
         const badge = document.getElementById('sidebarPendingBadge');
-        if (pending > 0) {
-            badge.textContent = pending;
-            badge.style.display = 'inline-flex';
-        } else {
-            badge.style.display = 'none';
+        if (badge) {
+            if (pending > 0) {
+                badge.textContent = pending;
+                badge.style.display = 'inline-flex';
+            } else {
+                badge.style.display = 'none';
+            }
         }
     }
 
@@ -137,13 +132,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 ? escapeHtml(u.matric_number || '—')
                 : `STF-${String(u.user_id).padStart(4, '0')}`;
 
-            const docCount = Array.isArray(u.documents) ? u.documents.length : 0;
-            const docBadge = isStudent
-                ? `<span class="doc-count-chip ${docCount > 0 ? 'has-docs' : ''}">${docCount} file(s)</span>`
-                : '<span class="doc-count-chip">N/A</span>';
+            const secondaryInfo = isStudent
+                ? escapeHtml(u.program_name ? `${u.study_level} - ${u.program_name}` : 'Programme not set')
+                : escapeHtml(u.phone_number || 'No phone');
 
             const reviewBtn = isStudent
-                ? `<button type="button" class="btn-xs btn-xs-gold" data-action="review" data-id="${u.user_id}">Verify / Docs</button>`
+                ? `<button type="button" class="btn-xs ${u.status === 'Pending' ? 'btn-xs-gold' : 'btn-xs-gray'}" data-action="review" data-id="${u.user_id}">
+                    ${u.status === 'Pending' ? 'Review registration' : 'Registration info'}
+                   </button>`
                 : '';
 
             const deleteBtn = (currentAdmin && Number(u.user_id) === Number(currentAdmin.user_id))
@@ -158,7 +154,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     </td>
                     <td>${escapeHtml(u.role_name)}</td>
                     <td>${idDisplay}</td>
-                    <td>${docBadge}</td>
+                    <td>${secondaryInfo}</td>
                     <td><span class="status-pill ${getStatusClass(u.status)}">${escapeHtml(u.status)}</span></td>
                     <td>
                         <div class="table-actions">
@@ -191,7 +187,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function loadUsersData() {
-        fetch('../php/user_management.php')
+        fetch('user_management.php?ajax=1', {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        })
             .then(res => res.json())
             .then(data => {
                 if (data.status === 'unauthenticated') {
@@ -199,7 +197,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     return;
                 }
                 if (data.status === 'forbidden') {
-                    window.location.href = data.redirect || 'dashboard.html';
+                    window.location.href = data.redirect || 'dashboard.php';
                     return;
                 }
                 if (data.status !== 'success') {
@@ -215,6 +213,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.getElementById('topUserName').textContent = currentAdmin.name;
                 document.getElementById('topUserRole').textContent = currentAdmin.role_name;
                 userAvatarEl.textContent = getInitials(currentAdmin.name);
+
+                const docsBadge = document.getElementById('sidebarPendingDocsBadge');
+                if (docsBadge && data.pending_docs > 0) {
+                    docsBadge.textContent = data.pending_docs;
+                    docsBadge.style.display = 'inline-flex';
+                }
 
                 populateDropdownOptions();
                 updateStats();
@@ -254,11 +258,10 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // Modal 1: Open Student Verification Review Modal
+    // Modal 1: Open Student Registration Review Modal
     function openReviewModal(user) {
         reviewingUserId = user.user_id;
         const infoEl = document.getElementById('reviewStudentInfo');
-        const docsEl = document.getElementById('reviewDocsList');
 
         const emergencyInfo = user.emergency_contact_name
             ? `${escapeHtml(user.emergency_contact_name)}${user.emergency_contact_relationship ? ` (${escapeHtml(user.emergency_contact_relationship)})` : ''} — ${escapeHtml(user.emergency_contact_phone || '—')}`
@@ -270,34 +273,29 @@ document.addEventListener('DOMContentLoaded', () => {
             <div class="review-field"><span>University email</span><strong>${escapeHtml(user.email)}</strong></div>
             <div class="review-field"><span>Academic programme</span><strong>${escapeHtml(user.program_name ? `${user.study_level} - ${user.program_name}` : '—')}</strong></div>
             <div class="review-field"><span>Enrollment status</span><strong>${escapeHtml(user.enrollment_status || '—')}</strong></div>
+            <div class="review-field"><span>Registration status</span><strong>${escapeHtml(user.status)}</strong></div>
+            <div class="review-field"><span>Uploaded documents</span><strong>${Number(user.approved_doc_count || 0)} / ${Number(user.doc_count || 0)} approved</strong></div>
             <div class="review-field"><span>Emergency contact</span><strong>${emergencyInfo}</strong></div>
         `;
 
-        const docs = Array.isArray(user.documents) ? user.documents : [];
-        if (!docs.length) {
-            docsEl.innerHTML = '<div class="review-doc-item"><span>No verification documents uploaded by this student yet.</span></div>';
-        } else {
-            docsEl.innerHTML = docs.map(d => `
-                <div class="review-doc-item">
-                    <div>
-                        <strong>${escapeHtml(d.document_type)}</strong>
-                        <span>Uploaded: ${escapeHtml(d.uploaded_at)} &bull; Status: ${escapeHtml(d.review_status)}</span>
-                    </div>
-                    <a href="${escapeHtml(resolveDocUrl(d.file_path))}" target="_blank" class="btn-xs btn-xs-teal">View file</a>
-                </div>
-            `).join('');
+        const docsLink = document.getElementById('viewStudentDocsLink');
+        if (docsLink) {
+            docsLink.href = `document_verification.php?search=${encodeURIComponent(user.matric_number || user.name)}`;
         }
 
         document.getElementById('reviewModal').classList.add('show');
     }
 
-    function submitVerificationDecision(decision) {
+    function submitRegistrationDecision(decision) {
         if (!reviewingUserId) return;
-        fetch('../php/user_management.php', {
+        fetch('user_management.php', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
             body: JSON.stringify({
-                action: 'verify_student',
+                action: 'verify_registration',
                 user_id: reviewingUserId,
                 decision: decision
             })
@@ -314,11 +312,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     showAlert(data.message || 'Action failed.', 'error');
                 }
             })
-            .catch(() => showAlert('Server error while updating student status.', 'error'));
+            .catch(() => showAlert('Server error while updating student registration status.', 'error'));
     }
 
-    document.getElementById('btnApproveStudent').addEventListener('click', () => submitVerificationDecision('Approved'));
-    document.getElementById('btnRejectStudent').addEventListener('click', () => submitVerificationDecision('Rejected'));
+    document.getElementById('btnApproveStudent').addEventListener('click', () => submitRegistrationDecision('Approved'));
+    document.getElementById('btnRejectStudent').addEventListener('click', () => submitRegistrationDecision('Rejected'));
 
     // Modal 2: Create Staff Account
     document.getElementById('openCreateStaffBtn').addEventListener('click', () => {
@@ -332,9 +330,12 @@ document.addEventListener('DOMContentLoaded', () => {
         btn.disabled = true;
         btn.textContent = 'Creating...';
 
-        fetch('../php/user_management.php', {
+        fetch('user_management.php', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
             body: JSON.stringify({
                 action: 'create_staff',
                 name: document.getElementById('staffName').value.trim(),
@@ -380,6 +381,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (isStudent) {
             document.getElementById('editMatric').value    = user.matric_number || '';
+            const yearEl = document.getElementById('editYear');
+            if (yearEl) yearEl.value = user.year_of_study || '1';
             document.getElementById('editProgramId').value = user.program_id || '';
         }
 
@@ -392,9 +395,14 @@ document.addEventListener('DOMContentLoaded', () => {
         btn.disabled = true;
         btn.textContent = 'Saving...';
 
-        fetch('../php/user_management.php', {
+        const yearEl = document.getElementById('editYear');
+
+        fetch('user_management.php', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
             body: JSON.stringify({
                 action: 'update_user',
                 user_id: document.getElementById('editUserId').value,
@@ -404,6 +412,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 role_id: document.getElementById('editRoleId').value,
                 status: document.getElementById('editStatus').value,
                 matric_number: document.getElementById('editMatric').value.trim(),
+                year_of_study: yearEl ? yearEl.value : '1',
                 program_id: document.getElementById('editProgramId').value
             })
         })
@@ -434,9 +443,12 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        fetch('../php/user_management.php', {
+        fetch('user_management.php', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
             body: JSON.stringify({
                 action: 'delete_user',
                 user_id: user.user_id

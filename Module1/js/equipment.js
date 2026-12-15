@@ -44,13 +44,13 @@ document.addEventListener('DOMContentLoaded', () => {
     if (logoutBtn) {
         logoutBtn.addEventListener('click', () => {
             if (!confirm('Are you sure you want to log out of MyFKLab?')) return;
-            fetch('../php/logout.php', {
+            fetch('logout.php', {
                 method: 'POST',
                 headers: { 'X-Requested-With': 'XMLHttpRequest' }
             })
                 .then(res => res.json())
-                .then(data => { window.location.href = data.redirect || 'login.html'; })
-                .catch(() => { window.location.href = '../php/logout.php'; });
+                .then(data => { window.location.href = data.redirect || 'login.php'; })
+                .catch(() => { window.location.href = 'logout.php'; });
         });
     }
 
@@ -187,7 +187,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function loadEquipmentData() {
-        fetch('../php/equipment.php')
+        fetch('equipment.php?ajax=1', {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        })
             .then(res => res.json())
             .then(data => {
                 if (data.status === 'unauthenticated') {
@@ -195,7 +197,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     return;
                 }
                 if (data.status === 'forbidden') {
-                    window.location.href = data.redirect || 'student_dashboard.html';
+                    window.location.href = data.redirect || 'student_dashboard.php';
                     return;
                 }
                 if (data.status !== 'success') {
@@ -258,9 +260,12 @@ document.addEventListener('DOMContentLoaded', () => {
         btn.disabled = true;
         btn.textContent = 'Registering...';
 
-        fetch('../php/equipment.php', {
+        fetch('equipment.php', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
             body: JSON.stringify({
                 action: 'register_equipment',
                 equipment_name: document.getElementById('regEqName').value.trim(),
@@ -315,9 +320,12 @@ document.addEventListener('DOMContentLoaded', () => {
     function approveEquipment(eq) {
         if (!confirm(`Approve "${eq.equipment_name}" (${eq.serial_number}) and generate its unique QR code tag?`)) return;
 
-        fetch('../php/equipment.php', {
+        fetch('equipment.php', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
             body: JSON.stringify({
                 action: 'approve_equipment',
                 equipment_id: eq.equipment_id
@@ -343,7 +351,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const container = document.getElementById('qrCanvasContainer');
         container.innerHTML = '';
 
-        const scanUrl = new URL(`equipment_view.html?code=${encodeURIComponent(eq.qr_code)}`, window.location.href).href;
+        const scanUrl = new URL(`equipment_view.php?code=${encodeURIComponent(eq.qr_code)}`, window.location.href).href;
 
         new QRCode(container, {
             text: scanUrl,
@@ -382,9 +390,12 @@ document.addEventListener('DOMContentLoaded', () => {
         btn.disabled = true;
         btn.textContent = 'Saving...';
 
-        fetch('../php/equipment.php', {
+        fetch('equipment.php', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
             body: JSON.stringify({
                 action: 'update_equipment',
                 equipment_id: document.getElementById('editEqId').value,
@@ -421,9 +432,12 @@ document.addEventListener('DOMContentLoaded', () => {
     function deleteEquipment(eq) {
         if (!confirm(`Delete "${eq.equipment_name}" (${eq.serial_number}) permanently?`)) return;
 
-        fetch('../php/equipment.php', {
+        fetch('equipment.php', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
             body: JSON.stringify({
                 action: 'delete_equipment',
                 equipment_id: eq.equipment_id
@@ -446,9 +460,12 @@ document.addEventListener('DOMContentLoaded', () => {
     // Quick Add Category
     document.getElementById('addCategoryForm').addEventListener('submit', (e) => {
         e.preventDefault();
-        fetch('../php/equipment.php', {
+        fetch('equipment.php', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
             body: JSON.stringify({
                 action: 'add_category',
                 category_name: document.getElementById('newCatName').value.trim(),
@@ -471,9 +488,12 @@ document.addEventListener('DOMContentLoaded', () => {
     // Quick Add Lab Location
     document.getElementById('addLocationForm').addEventListener('submit', (e) => {
         e.preventDefault();
-        fetch('../php/equipment.php', {
+        fetch('equipment.php', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
             body: JSON.stringify({
                 action: 'add_location',
                 location_name: document.getElementById('newLocName').value.trim(),

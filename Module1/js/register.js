@@ -21,23 +21,6 @@ document.addEventListener('DOMContentLoaded', () => {
         successAlert.scrollIntoView({ behavior: 'smooth', block: 'center' });
     };
 
-    // 1. Load academic programs from ../php/register.php
-    fetch('../php/register.php')
-        .then(res => res.json())
-        .then(data => {
-            if (data.status === 'success' && Array.isArray(data.programs)) {
-                data.programs.forEach(prog => {
-                    const option = document.createElement('option');
-                    option.value = prog.program_id;
-                    option.textContent = `${prog.study_level} - ${prog.program_name}`;
-                    programSelect.appendChild(option);
-                });
-            }
-        })
-        .catch(() => {
-            showError('Unable to connect to server. Make sure Apache and MySQL are running.');
-        });
-
     // Gray placeholder color for unselected dropdowns
     [programSelect, relationshipSel].forEach(sel => {
         const updateColor = () => {
@@ -47,7 +30,7 @@ document.addEventListener('DOMContentLoaded', () => {
         sel.addEventListener('change', updateColor);
     });
 
-    // 2. Show/Hide toggles for Password and Confirm Password
+    // Show/Hide toggles for Password and Confirm Password
     document.querySelectorAll('.toggle-btn').forEach(btn => {
         btn.addEventListener('click', () => {
             const targetInput = document.getElementById(btn.dataset.target);
@@ -57,7 +40,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // 3. Submit student registration form
+    // Submit student registration form
     registerForm.addEventListener('submit', (e) => {
         e.preventDefault();
         errorAlert.style.display = 'none';
@@ -103,8 +86,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const formData = new FormData(registerForm);
 
-        fetch('../php/register.php', {
+        fetch('register.php', {
             method: 'POST',
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
             body: formData
         })
         .then(res => res.json())

@@ -1,3 +1,129 @@
+<?php
+// Module1/dashboard.php
+session_start();
+require_once '../shared/includes/db.php';
+
+$isAjax = (
+    (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest') ||
+    (isset($_GET['ajax']) && $_GET['ajax'] === '1') ||
+    (isset($_SERVER['HTTP_ACCEPT']) && strpos($_SERVER['HTTP_ACCEPT'], 'application/json') !== false)
+);
+
+// Check if user is logged in
+if (!isset($_SESSION['user_id'])) {
+    if ($isAjax) {
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode([
+            'status'   => 'unauthenticated',
+            'redirect' => 'login.php'
+        ]);
+    } else {
+        header('Location: login.php');
+    }
+    exit();
+}
+
+// Redirect Students to their dedicated dashboard
+if (($_SESSION['role_name'] ?? '') === 'Student' && !$isAjax) {
+    header('Location: student_dashboard.php');
+    exit();
+}
+
+// Handle AJAX JSON data request from dashboard.js
+if ($isAjax) {
+    header('Content-Type: application/json; charset=utf-8');
+    try {
+        // 1. SINGLE-TABLE QUERIES (KPI Summary Counts)
+        $approvedUsers    = $pdo->query("SELECT COUNT(*) FROM users WHERE status = 'Approved'")->fetchColumn();
+        $pendingStudents  = $pdo->query("SELECT COUNT(*) FROM users WHERE role_id = 1 AND status = 'Pending'")->fetchColumn();
+        $totalEquipment   = $pdo->query("SELECT COUNT(*) FROM equipment")->fetchColumn();
+        $pendingEquipment = $pdo->query("SELECT COUNT(*) FROM equipment WHERE registration_status = 'Pending'")->fetchColumn();
+
+        // 2. JOIN-TABLE QUERY A: Equipment count per category
+        $catStmt = $pdo->query("
+            SELECT c.category_name, COUNT(e.equipment_id) AS total
+            FROM equipment_category c
+            LEFT JOIN equipment e ON c.category_id = e.category_id
+            GROUP BY c.category_id, c.category_name
+            ORDER BY total DESC
+        ");
+        $equipmentByCategory = $catStmt->fetchAll();
+
+        // 3. JOIN-TABLE QUERY B: Registered students per academic program
+        $progStmt = $pdo->query("
+            SELECT CONCAT(ap.study_level, ' - ', ap.program_name) AS program_label,
+                   COUNT(sp.student_profile_id) AS total
+            FROM academic_program ap
+            LEFT JOIN student_profile sp ON ap.program_id = sp.program_id
+            GROUP BY ap.program_id, ap.study_level, ap.program_name
+            ORDER BY total DESC
+        ");
+        $studentsByProgram = $progStmt->fetchAll();
+
+        // 4. JOIN-TABLE QUERY C: Latest 5 Pending Students
+        $pendingStuStmt = $pdo->query("
+            SELECT u.user_id, u.name, u.status, sp.matric_number, ap.program_name
+            FROM users u
+            INNER JOIN student_profile sp ON u.user_id = sp.user_id
+            INNER JOIN academic_program ap ON sp.program_id = ap.program_id
+            WHERE u.status = 'Pending'
+            ORDER BY u.created_at DESC
+            LIMIT 5
+        ");
+        $recentPendingStudents = $pendingStuStmt->fetchAll();
+
+        // 5. JOIN-TABLE QUERY D: Latest 5 Pending Equipment
+        $pendingEqStmt = $pdo->query("
+            SELECT e.equipment_id, e.equipment_name, e.serial_number, e.registration_status,
+                   CONCAT(l.location_name, ' (', l.room_number, ')') AS location_label
+            FROM equipment e
+            INNER JOIN lab_location l ON e.location_id = l.location_id
+            WHERE e.registration_status = 'Pending'
+            ORDER BY e.registered_at DESC
+            LIMIT 5
+        ");
+        $recentPendingEquipment = $pendingEqStmt->fetchAll();
+
+        $matricNumber = null;
+        if (($_SESSION['role_name'] ?? '') === 'Student') {
+            $stuStmt = $pdo->prepare("SELECT matric_number FROM student_profile WHERE user_id = :uid LIMIT 1");
+            $stuStmt->execute([':uid' => $_SESSION['user_id']]);
+            $matricNumber = $stuStmt->fetchColumn() ?: null;
+        }
+
+        echo json_encode([
+            'status' => 'success',
+            'user' => [
+                'user_id'       => $_SESSION['user_id'],
+                'name'          => $_SESSION['name'],
+                'email'         => $_SESSION['email'],
+                'role_name'     => $_SESSION['role_name'],
+                'matric_number' => $matricNumber
+            ],
+            'kpis' => [
+                'approved_users'    => (int)$approvedUsers,
+                'pending_students'  => (int)$pendingStudents,
+                'total_equipment'   => (int)$totalEquipment,
+                'pending_equipment' => (int)$pendingEquipment
+            ],
+            'charts' => [
+                'equipment_by_category' => $equipmentByCategory,
+                'students_by_program'   => $studentsByProgram
+            ],
+            'tables' => [
+                'pending_students'  => $recentPendingStudents,
+                'pending_equipment' => $recentPendingEquipment
+            ]
+        ]);
+    } catch (PDOException $e) {
+        echo json_encode([
+            'status'  => 'error',
+            'message' => 'Failed to load dashboard statistics.'
+        ]);
+    }
+    exit();
+}
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,8 +133,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../css/dashboard.css">
-    <!-- Chart.js CDN for graphical reports -->
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/dashboard.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
@@ -17,7 +143,7 @@
         <aside class="sidebar">
             <!-- Top White Brand Header -->
             <div class="sidebar-brand">
-                <img src="../../shared/assets/umpsa-logo.png" alt="UMPSA Logo" class="brand-logo-img">
+                <img src="../shared/assets/umpsa-logo.png" alt="UMPSA Logo" class="brand-logo-img">
                 <div>
                     <span class="brand-title">MyFKLab</span>
                     <span class="brand-sub">Faculty of Computing</span>
@@ -28,7 +154,7 @@
             <!-- Grouped Navigation -->
             <nav class="sidebar-nav" id="sidebarNav">
                 <div class="nav-group-label">Overview</div>
-                <a href="dashboard.html" class="nav-item active">
+                <a href="dashboard.php" class="nav-item active">
                     <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <rect x="3" y="3" width="7" height="7" rx="1"></rect>
                         <rect x="14" y="3" width="7" height="7" rx="1"></rect>
@@ -52,14 +178,14 @@
                 <div class="user-menu-wrapper" id="userMenuWrapper">
                     <div class="user-profile-box">
                         <div class="user-text">
-                            <span class="user-name" id="userName">Loading...</span>
-                            <span class="user-role-sub" id="userRole">Role</span>
+                            <span class="user-name" id="userName"><?= htmlspecialchars($_SESSION['name'] ?? 'User') ?></span>
+                            <span class="user-role-sub" id="userRole"><?= htmlspecialchars($_SESSION['role_name'] ?? 'Role') ?></span>
                         </div>
                         <button type="button" class="user-avatar-btn" id="userAvatar" aria-haspopup="true" aria-expanded="false" title="Account menu">FK</button>
                     </div>
 
                     <div class="user-dropdown" id="userDropdown" role="menu">
-                        <a href="profile.html" class="dropdown-item" role="menuitem">
+                        <a href="profile.php" class="dropdown-item" role="menuitem">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
                                 <circle cx="12" cy="7" r="4"></circle>
@@ -162,7 +288,7 @@
                                 <h3>Pending student verifications</h3>
                                 <p class="panel-sub">Newest registrations awaiting approval</p>
                             </div>
-                            <a href="user_management.html" class="btn-soft-teal">Manage all</a>
+                            <a href="user_management.php" class="btn-soft-teal">Manage all</a>
                         </div>
                         <div class="table-responsive">
                             <table class="data-table">
@@ -184,7 +310,7 @@
                     <div class="panel-card">
                         <div class="panel-header">
                             <h3>Pending equipment approvals</h3>
-                            <a href="equipment.html" class="btn-soft-teal">Manage all</a>
+                            <a href="equipment.php" class="btn-soft-teal">Manage all</a>
                         </div>
                         <div class="table-responsive">
                             <table class="data-table">
@@ -216,6 +342,6 @@
         </div>
     </div>
 
-    <script src="../js/dashboard.js"></script>
+    <script src="js/dashboard.js"></script>
 </body>
 </html>

@@ -44,26 +44,14 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // 1. Check if already logged in via ../php/login.php
-    fetch('../php/login.php')
-        .then(response => response.json())
-        .then(data => {
-            if (data.status === 'authenticated') {
-                window.location.href = data.redirect;
-            }
-        })
-        .catch(() => {
-            showError('Unable to connect to server. Please open via http://localhost/...');
-        });
-
-    // 2. Show / Hide password toggle
+    // Show / Hide password toggle
     togglePassword.addEventListener('click', () => {
         const isPassword = passwordInput.getAttribute('type') === 'password';
         passwordInput.setAttribute('type', isPassword ? 'text' : 'password');
         togglePassword.textContent = isPassword ? 'Hide' : 'Show';
     });
 
-    // 3. Floating help (?) tooltip toggle
+    // Floating help (?) tooltip toggle
     helpFab.addEventListener('click', (e) => {
         e.stopPropagation();
         helpTooltip.classList.toggle('show');
@@ -75,7 +63,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // 4. Submit form to ../php/login.php via fetch()
+    // Submit form to login.php via fetch()
     loginForm.addEventListener('submit', (e) => {
         e.preventDefault();
         hideError();
@@ -100,7 +88,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const formData = new FormData(loginForm);
 
-        fetch('../php/login.php', {
+        fetch('login.php', {
             method: 'POST',
             body: formData
         })

@@ -25,13 +25,13 @@ document.addEventListener('DOMContentLoaded', () => {
     if (logoutBtn) {
         logoutBtn.addEventListener('click', () => {
             if (!confirm('Are you sure you want to log out of MyFKLab?')) return;
-            fetch('../php/logout.php', {
+            fetch('logout.php', {
                 method: 'POST',
                 headers: { 'X-Requested-With': 'XMLHttpRequest' }
             })
                 .then(res => res.json())
-                .then(data => { window.location.href = data.redirect || 'login.html'; })
-                .catch(() => { window.location.href = '../php/logout.php'; });
+                .then(data => { window.location.href = data.redirect || 'login.php'; })
+                .catch(() => { window.location.href = 'logout.php'; });
         });
     }
 
@@ -58,10 +58,11 @@ document.addEventListener('DOMContentLoaded', () => {
             .replace(/"/g, '&quot;');
     }
 
+    // Resolve uploaded file paths safely from Module1/
     function resolveDocUrl(filePath) {
         if (!filePath) return '#';
         if (/^(https?:\/\/|\/|\.\.\/)/i.test(filePath)) return filePath;
-        return `../../${filePath}`;
+        return `../${filePath}`;
     }
 
     function getStatusClass(status) {
@@ -152,7 +153,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function loadDocuments() {
-        fetch('../php/student_documents.php')
+        fetch('student_documents.php?ajax=1', {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        })
             .then(res => res.json())
             .then(data => {
                 if (data.status === 'unauthenticated') {
@@ -160,7 +163,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     return;
                 }
                 if (data.status === 'forbidden') {
-                    window.location.href = data.redirect || 'dashboard.html';
+                    window.location.href = data.redirect || 'dashboard.php';
                     return;
                 }
                 if (data.status !== 'success') {
@@ -193,8 +196,9 @@ document.addEventListener('DOMContentLoaded', () => {
             formData.append('document_type', docType);
             formData.append('document_file', fileInput.files[0]);
 
-            fetch('../php/student_documents.php', {
+            fetch('student_documents.php', {
                 method: 'POST',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
                 body: formData
             })
                 .then(res => res.json())

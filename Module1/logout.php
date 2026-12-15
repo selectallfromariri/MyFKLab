@@ -1,5 +1,5 @@
 <?php
-// Module1/php/logout.php
+// Module1/logout.php
 session_start();
 
 // Unset all session variables
@@ -27,11 +27,11 @@ if (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQ
     header('Content-Type: application/json');
     echo json_encode([
         'status'   => 'success',
-        'redirect' => 'login.html'
+        'redirect' => 'login.php'
     ]);
     exit();
 }
 
-header('Location: ../html/login.html');
+header('Location: login.php');
 exit();
 ?>

@@ -1,3 +1,101 @@
+<?php
+// Module1/student_dashboard.php
+session_start();
+require_once '../shared/includes/db.php';
+
+$isAjax = (
+    (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest') ||
+    (isset($_GET['ajax']) && $_GET['ajax'] === '1') ||
+    (isset($_SERVER['HTTP_ACCEPT']) && strpos($_SERVER['HTTP_ACCEPT'], 'application/json') !== false)
+);
+
+// 1. Check if user is logged in
+if (!isset($_SESSION['user_id'])) {
+    if ($isAjax) {
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode([
+            'status'   => 'unauthenticated',
+            'redirect' => 'login.php'
+        ]);
+    } else {
+        header('Location: login.php');
+    }
+    exit();
+}
+
+// 2. Redirect non-students to the staff/admin dashboard
+if (($_SESSION['role_name'] ?? '') !== 'Student') {
+    if ($isAjax) {
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode([
+            'status'   => 'forbidden',
+            'redirect' => 'dashboard.php'
+        ]);
+    } else {
+        header('Location: dashboard.php');
+    }
+    exit();
+}
+
+// 3. Handle AJAX JSON data request from student_dashboard.js
+if ($isAjax) {
+    header('Content-Type: application/json; charset=utf-8');
+    $userId = (int)$_SESSION['user_id'];
+
+    try {
+        // Fetch student profile & academic program
+        $stuStmt = $pdo->prepare("
+            SELECT u.user_id, u.name, u.email, u.status,
+                   sp.matric_number, sp.enrollment_status,
+                   ap.program_name, ap.study_level
+            FROM users u
+            LEFT JOIN student_profile sp ON u.user_id = sp.user_id
+            LEFT JOIN academic_program ap ON sp.program_id = ap.program_id
+            WHERE u.user_id = :uid
+            LIMIT 1
+        ");
+        $stuStmt->execute([':uid' => $userId]);
+        $student = $stuStmt->fetch(PDO::FETCH_ASSOC);
+
+        // Fetch student verification document counts
+        $docStmt = $pdo->prepare("
+            SELECT 
+                COUNT(*) AS total_docs,
+                SUM(CASE WHEN review_status = 'Approved' THEN 1 ELSE 0 END) AS approved_docs,
+                SUM(CASE WHEN review_status = 'Pending' THEN 1 ELSE 0 END) AS pending_docs
+            FROM student_document
+            WHERE user_id = :uid
+        ");
+        $docStmt->execute([':uid' => $userId]);
+        $docStats = $docStmt->fetch(PDO::FETCH_ASSOC) ?: ['total_docs' => 0, 'approved_docs' => 0, 'pending_docs' => 0];
+
+        echo json_encode([
+            'status' => 'success',
+            'user' => [
+                'user_id'           => $userId,
+                'name'              => $student['name'] ?? $_SESSION['name'],
+                'email'             => $student['email'] ?? $_SESSION['email'],
+                'role_name'         => 'Student',
+                'matric_number'     => $student['matric_number'] ?? null,
+                'program_name'      => $student['program_name'] ?? null,
+                'study_level'       => $student['study_level'] ?? null,
+                'enrollment_status' => $student['enrollment_status'] ?? 'Active'
+            ],
+            'documents' => [
+                'total'    => (int)($docStats['total_docs'] ?? 0),
+                'approved' => (int)($docStats['approved_docs'] ?? 0),
+                'pending'  => (int)($docStats['pending_docs'] ?? 0)
+            ]
+        ]);
+    } catch (PDOException $e) {
+        echo json_encode([
+            'status'  => 'error',
+            'message' => 'Failed to load student dashboard data.'
+        ]);
+    }
+    exit();
+}
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,7 +105,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../css/student_dashboard.css?v=2">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/student_dashboard.css?v=3">
 </head>
 <body>
     <div class="app-layout">
@@ -15,7 +114,7 @@
         <aside class="sidebar">
             <!-- Top White Brand Header -->
             <div class="sidebar-brand">
-                <img src="../../shared/assets/umpsa-logo.png" alt="UMPSA Logo" class="brand-logo-img">
+                <img src="../shared/assets/umpsa-logo.png" alt="UMPSA Logo" class="brand-logo-img">
                 <div>
                     <span class="brand-title">MyFKLab</span>
                     <span class="brand-sub">Faculty of Computing</span>
@@ -26,7 +125,7 @@
             <!-- Student Navigation -->
             <nav class="sidebar-nav" id="sidebarNav">
                 <div class="nav-group-label">Overview</div>
-                <a href="student_dashboard.html" class="nav-item active">
+                <a href="student_dashboard.php" class="nav-item active">
                     <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <rect x="3" y="3" width="7" height="7" rx="1"></rect>
                         <rect x="14" y="3" width="7" height="7" rx="1"></rect>
@@ -37,7 +136,7 @@
                 </a>
 
                 <div class="nav-group-label">Verification</div>
-                <a href="student_documents.html" class="nav-item">
+                <a href="student_documents.php" class="nav-item">
                     <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
                         <polyline points="14 2 14 8 20 8"></polyline>
@@ -48,14 +147,14 @@
                 </a>
 
                 <div class="nav-group-label">Lab booking</div>
-                <a href="book_lab.html" class="nav-item">
+                <a href="../Module2/book_lab.php" class="nav-item">
                     <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <rect x="4" y="2" width="16" height="20" rx="2"></rect>
                         <path d="M9 22v-4h6v4"></path>
                     </svg>
                     <span>Book a lab</span>
                 </a>
-                <a href="my_bookings.html" class="nav-item">
+                <a href="../Module2/my_bookings.php" class="nav-item">
                     <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <rect x="3" y="4" width="18" height="18" rx="2"></rect>
                         <line x1="16" y1="2" x2="16" y2="6"></line>
@@ -66,7 +165,7 @@
                 </a>
 
                 <div class="nav-group-label">Equipment loans</div>
-                <a href="borrow_equipment.html" class="nav-item">
+                <a href="../Module3/borrow_equipment.php" class="nav-item">
                     <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
                         <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
@@ -74,14 +173,14 @@
                     </svg>
                     <span>Borrow equipment</span>
                 </a>
-                <a href="my_borrowing.html" class="nav-item">
+                <a href="../Module3/my_borrowing.php" class="nav-item">
                     <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
                         <polyline points="14 2 14 8 20 8"></polyline>
                     </svg>
                     <span>My borrowing</span>
                 </a>
-                <a href="borrowing_summary.html" class="nav-item">
+                <a href="../Module3/borrowing_summary.php" class="nav-item">
                     <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <line x1="18" y1="20" x2="18" y2="10"></line>
                         <line x1="12" y1="20" x2="12" y2="4"></line>
@@ -91,7 +190,7 @@
                 </a>
 
                 <div class="nav-group-label">Penalties</div>
-                <a href="my_penalties.html" class="nav-item">
+                <a href="../Module4/my_penalties.php" class="nav-item">
                     <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
                         <line x1="12" y1="9" x2="12" y2="13"></line>
@@ -111,14 +210,14 @@
                 <div class="user-menu-wrapper" id="userMenuWrapper">
                     <div class="user-profile-box">
                         <div class="user-text">
-                            <span class="user-name" id="userName">Loading...</span>
+                            <span class="user-name" id="userName"><?= htmlspecialchars($_SESSION['name'] ?? 'Student') ?></span>
                             <span class="user-role-sub" id="userRole">Student</span>
                         </div>
                         <button type="button" class="user-avatar-btn" id="userAvatar" aria-haspopup="true" aria-expanded="false" title="Account menu">FK</button>
                     </div>
 
                     <div class="user-dropdown" id="userDropdown" role="menu">
-                        <a href="profile.html" class="dropdown-item" role="menuitem">
+                        <a href="profile.php" class="dropdown-item" role="menuitem">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
                                 <circle cx="12" cy="7" r="4"></circle>
@@ -146,7 +245,7 @@
                         <span class="hero-date" id="studentHeroDate">TODAY</span>
                         <h1 id="studentWelcomeTitle">Welcome back</h1>
                         <p>Book a lab, manage your equipment loans and keep track of your faculty activities.</p>
-                        <a href="book_lab.html" class="btn-hero-gold">
+                        <a href="../Module2/book_lab.php" class="btn-hero-gold">
                             <span>+</span>
                             <span>Book a lab</span>
                         </a>
@@ -222,7 +321,7 @@
                                 <span class="section-eyebrow">Your schedule</span>
                                 <h3>Upcoming booking</h3>
                             </div>
-                            <a href="my_bookings.html" class="link-teal-arrow">View all &rsaquo;</a>
+                            <a href="../Module2/my_bookings.php" class="link-teal-arrow">View all &rsaquo;</a>
                         </div>
 
                         <div class="schedule-item-card">
@@ -264,7 +363,7 @@
                         </div>
 
                         <div class="quick-actions-grid">
-                            <a href="book_lab.html" class="quick-action-tile">
+                            <a href="../Module2/book_lab.php" class="quick-action-tile">
                                 <div class="qa-icon">
                                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                         <rect x="4" y="2" width="16" height="20" rx="2"></rect>
@@ -275,7 +374,7 @@
                                 <span>Find an available venue</span>
                             </a>
 
-                            <a href="borrow_equipment.html" class="quick-action-tile">
+                            <a href="../Module3/borrow_equipment.php" class="quick-action-tile">
                                 <div class="qa-icon">
                                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                         <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
@@ -285,7 +384,7 @@
                                 <span>Browse available items</span>
                             </a>
 
-                            <a href="my_bookings.html" class="quick-action-tile">
+                            <a href="../Module2/my_bookings.php" class="quick-action-tile">
                                 <div class="qa-icon">
                                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                         <rect x="3" y="4" width="18" height="18" rx="2"></rect>
@@ -298,7 +397,7 @@
                                 <span>View your reservations</span>
                             </a>
 
-                            <a href="profile.html" class="quick-action-tile">
+                            <a href="profile.php" class="quick-action-tile">
                                 <div class="qa-icon">
                                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                         <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
@@ -340,6 +439,6 @@
         </div>
     </div>
 
-    <script src="../js/student_dashboard.js?v=2"></script>
+    <script src="js/student_dashboard.js?v=2"></script>
 </body>
 </html>

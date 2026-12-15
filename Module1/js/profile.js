@@ -37,13 +37,13 @@ document.addEventListener('DOMContentLoaded', () => {
     if (logoutBtn) {
         logoutBtn.addEventListener('click', () => {
             if (!confirm('Are you sure you want to log out of MyFKLab?')) return;
-            fetch('../php/logout.php', {
+            fetch('logout.php', {
                 method: 'POST',
                 headers: { 'X-Requested-With': 'XMLHttpRequest' }
             })
                 .then(res => res.json())
-                .then(data => { window.location.href = data.redirect || 'login.html'; })
-                .catch(() => { window.location.href = '../php/logout.php'; });
+                .then(data => { window.location.href = data.redirect || 'login.php'; })
+                .catch(() => { window.location.href = 'logout.php'; });
         });
     }
 
@@ -71,10 +71,10 @@ document.addEventListener('DOMContentLoaded', () => {
         const roleNavLinks = document.getElementById('roleNavLinks');
 
         if (roleName === 'Student') {
-            dashLink.href = 'student_dashboard.html';
+            dashLink.href = 'student_dashboard.php';
             roleNavLinks.innerHTML = `
                 <div class="nav-group-label">Verification</div>
-                <a href="student_documents.html" class="nav-item">
+                <a href="student_documents.php" class="nav-item">
                     <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
                         <polyline points="14 2 14 8 20 8"></polyline>
@@ -82,14 +82,14 @@ document.addEventListener('DOMContentLoaded', () => {
                     <span>Verification docs</span>
                 </a>
                 <div class="nav-group-label">Lab booking</div>
-                <a href="book_lab.html" class="nav-item">
+                <a href="../Module2/book_lab.php" class="nav-item">
                     <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <rect x="4" y="2" width="16" height="20" rx="2"></rect>
                         <path d="M9 22v-4h6v4"></path>
                     </svg>
                     <span>Book a lab</span>
                 </a>
-                <a href="my_bookings.html" class="nav-item">
+                <a href="../Module2/my_bookings.php" class="nav-item">
                     <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <rect x="3" y="4" width="18" height="18" rx="2"></rect>
                         <line x1="16" y1="2" x2="16" y2="6"></line>
@@ -99,13 +99,13 @@ document.addEventListener('DOMContentLoaded', () => {
                     <span>My bookings</span>
                 </a>
                 <div class="nav-group-label">Equipment loans</div>
-                <a href="borrow_equipment.html" class="nav-item">
+                <a href="../Module3/borrow_equipment.php" class="nav-item">
                     <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
                     </svg>
                     <span>Borrow equipment</span>
                 </a>
-                <a href="my_borrowing.html" class="nav-item">
+                <a href="../Module3/my_borrowing.php" class="nav-item">
                     <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
                     </svg>
@@ -113,21 +113,28 @@ document.addEventListener('DOMContentLoaded', () => {
                 </a>
             `;
         } else {
-            dashLink.href = 'dashboard.html';
+            dashLink.href = 'dashboard.php';
             let adminHtml = '';
             if (roleName === 'System Administrator') {
                 adminHtml += `
-                    <a href="user_management.html" class="nav-item">
+                    <a href="user_management.php" class="nav-item">
                         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
                             <circle cx="9" cy="7" r="4"></circle>
                         </svg>
                         <span>Users</span>
+                    </a>
+                    <a href="document_verification.php" class="nav-item">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                        </svg>
+                        <span>Student Verification</span>
                     </a>`;
             }
             if (roleName === 'System Administrator' || roleName === 'Lab Technical Staff') {
                 adminHtml += `
-                    <a href="equipment.html" class="nav-item">
+                    <a href="equipment.php" class="nav-item">
                         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
                         </svg>
@@ -228,7 +235,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Load Profile Data
-    fetch('../php/profile.php')
+    fetch('profile.php?ajax=1', {
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    })
         .then(res => res.json())
         .then(data => {
             if (data.status === 'unauthenticated') {
@@ -281,9 +290,12 @@ document.addEventListener('DOMContentLoaded', () => {
             emergency_contact_phone: document.getElementById('emergencyPhone').value.trim()
         };
 
-        fetch('../php/profile.php', {
+        fetch('profile.php', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
             body: JSON.stringify(payload)
         })
             .then(res => res.json())
@@ -320,14 +332,12 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        // 1. Validate password criteria (min 8 chars, 1 uppercase, 1 number, 1 special character)
         const criteriaRegex = /^(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
         if (!criteriaRegex.test(newPassword) || !criteriaRegex.test(confirmPassword)) {
             showAlert('The password does not follow the criteria. It must be at least 8 characters long and contain at least one uppercase letter, one number, and one special character.', 'error');
             return;
         }
 
-        // 2. Validate matching passwords
         if (newPassword !== confirmPassword) {
             showAlert('New password and confirmation password do not match.', 'error');
             return;
@@ -337,9 +347,12 @@ document.addEventListener('DOMContentLoaded', () => {
         btn.disabled = true;
         btn.textContent = 'Updating...';
 
-        fetch('../php/profile.php', {
+        fetch('profile.php', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
             body: JSON.stringify({
                 action: 'update_password',
                 current_password: currentPassword,
@@ -389,9 +402,12 @@ document.addEventListener('DOMContentLoaded', () => {
         confirmBtn.disabled = true;
         confirmBtn.textContent = 'Deleting...';
 
-        fetch('../php/profile.php', {
+        fetch('profile.php', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
             body: JSON.stringify({
                 action: 'delete_account',
                 password: document.getElementById('deleteConfirmPassword').value
@@ -401,7 +417,7 @@ document.addEventListener('DOMContentLoaded', () => {
             .then(data => {
                 if (data.status === 'success') {
                     alert(data.message || 'Your account has been permanently deleted.');
-                    window.location.href = data.redirect || 'login.html';
+                    window.location.href = data.redirect || 'login.php';
                 } else {
                     confirmBtn.disabled = false;
                     confirmBtn.textContent = 'Yes, delete my account';

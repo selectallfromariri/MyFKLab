@@ -1,3 +1,90 @@
+<?php
+// Module1/login.php
+session_start();
+require_once '../shared/includes/db.php';
+
+// Redirect immediately if user already has an active session
+if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_SESSION['user_id'])) {
+    $redirectPage = (($_SESSION['role_name'] ?? '') === 'Student') ? 'student_dashboard.php' : 'dashboard.php';
+    header("Location: {$redirectPage}");
+    exit();
+}
+
+// Handle POST request: Authenticate user login by email, password & selected tab group
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    header('Content-Type: application/json; charset=utf-8');
+
+    $email      = trim($_POST['email'] ?? '');
+    $password   = $_POST['password'] ?? '';
+    $role_group = trim($_POST['role_group'] ?? 'general');
+
+    if (empty($email) || empty($password)) {
+        echo json_encode([
+            'status'  => 'error',
+            'message' => 'Please enter your university email and password.'
+        ]);
+        exit();
+    }
+
+    try {
+        if ($role_group === 'admin') {
+            $roleFilter = "r.role_name IN ('System Administrator', 'Lab Administrator')";
+        } else {
+            $roleFilter = "r.role_name IN ('Student', 'Lab Technical Staff')";
+        }
+
+        $sql = "SELECT u.user_id, u.role_id, u.name, u.email, u.password, u.status, r.role_name 
+                FROM users u
+                INNER JOIN role r ON u.role_id = r.role_id
+                WHERE u.email = :email AND $roleFilter
+                LIMIT 1";
+
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute([':email' => $email]);
+        $user = $stmt->fetch();
+
+        if ($user && password_verify($password, $user['password'])) {
+            if ($user['status'] === 'Pending') {
+                echo json_encode([
+                    'status'  => 'error',
+                    'message' => 'Your account is still pending verification by the System Administrator.'
+                ]);
+            } elseif ($user['status'] === 'Rejected') {
+                echo json_encode([
+                    'status'  => 'error',
+                    'message' => 'Your account registration was rejected. Please contact the FK Lab Admin.'
+                ]);
+            } elseif ($user['status'] === 'Approved') {
+                session_regenerate_id(true);
+
+                $_SESSION['user_id']   = $user['user_id'];
+                $_SESSION['name']      = $user['name'];
+                $_SESSION['email']     = $user['email'];
+                $_SESSION['role_id']   = $user['role_id'];
+                $_SESSION['role_name'] = $user['role_name'];
+
+                $redirectPage = ($user['role_name'] === 'Student') ? 'student_dashboard.php' : 'dashboard.php';
+
+                echo json_encode([
+                    'status'   => 'success',
+                    'redirect' => $redirectPage
+                ]);
+            }
+        } else {
+            echo json_encode([
+                'status'  => 'error',
+                'message' => 'Invalid email, password, or selected role.'
+            ]);
+        }
+    } catch (PDOException $e) {
+        echo json_encode([
+            'status'  => 'error',
+            'message' => 'Database error occurred. Please try again.'
+        ]);
+    }
+    exit();
+}
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,7 +94,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
     <div class="split-container">
@@ -18,7 +105,7 @@
 
             <div class="brand-header">
                 <div class="brand-badge">
-                    <img src="../../shared/assets/umpsa-logo.png" alt="UMPSA Logo">
+                    <img src="../shared/assets/umpsa-logo.png" alt="UMPSA Logo">
                 </div>
                 <div class="brand-text">
                     <span class="brand-title">MyFKLab</span>
@@ -136,7 +223,7 @@
                             <input type="checkbox" id="rememberMe">
                             <span>Remember me</span>
                         </label>
-                        <a href="forgot_password.html" class="forgot-link">Forgot password?</a>
+                        <a href="forgot_password.php" class="forgot-link">Forgot password?</a>
                     </div>
 
                     <!-- Gold Primary Button -->
@@ -147,7 +234,7 @@
                 </form>
 
                 <div class="register-prompt">
-                    New to MyFKLab? <a href="register.html">Create an account</a>
+                    New to MyFKLab? <a href="register.php">Create an account</a>
                 </div>
 
                 <div class="support-note">
@@ -166,6 +253,6 @@
         </main>
     </div>
 
-    <script src="../js/login.js"></script>
+    <script src="js/login.js"></script>
 </body>
 </html>
