@@ -3,6 +3,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const { escapeHtml, applyUserSession, handleAuthRedirect } = window.MyFKLabLayout;
 
     let records = [];
+    let canManage = false;
     let activeTabStatus = 'All';
 
     const tableBody = document.getElementById('penaltyTableBody');
@@ -76,6 +77,11 @@ document.addEventListener('DOMContentLoaded', () => {
             const status = item.display_status || item.payment_status;
             const statusClass = status.toLowerCase();
             const code = item.qr_code || `PEN-${item.penalty_id}`;
+            const manageButtons = canManage
+                ? `<a href="penaltyissue.html?edit=${item.penalty_id}" class="btn-xs btn-xs-gold">Edit</a>
+                   <button type="button" class="btn-xs btn-xs-red delete-penalty-btn" data-id="${item.penalty_id}" data-code="${escapeHtml(code)}">Delete</button>`
+                : '';
+
             return `
                 <tr>
                     <td><span class="serial-badge">${escapeHtml(code)}</span></td>
@@ -90,8 +96,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <td>
                         <div class="table-actions">
                             <a href="penaltydetails.html?id=${item.penalty_id}" class="btn-xs btn-xs-teal">View</a>
-                            <a href="penaltyissue.html?edit=${item.penalty_id}" class="btn-xs btn-xs-gold">Edit</a>
-                            <button type="button" class="btn-xs btn-xs-red delete-penalty-btn" data-id="${item.penalty_id}" data-code="${escapeHtml(code)}">Delete</button>
+                            ${manageButtons}
                         </div>
                     </td>
                 </tr>
@@ -158,7 +163,6 @@ document.addEventListener('DOMContentLoaded', () => {
         renderTable();
     });
 
-    // Load initial data from penaltylist.php
     fetch('penaltylist.php')
         .then(res => res.json())
         .then(data => {
@@ -168,6 +172,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
             applyUserSession(data.user, 'penaltylist');
+            canManage = Boolean(data.can_manage);
+
+            if (!canManage) {
+                const issueLink = document.querySelector('a[href="penaltyissue.html"].btn-gold');
+                if (issueLink) issueLink.style.display = 'none';
+            }
+
             populateViolationOptions(data.violations);
             records = data.penalties || [];
             updateKpis();

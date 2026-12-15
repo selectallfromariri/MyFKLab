@@ -3,7 +3,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const { escapeHtml, applyUserSession, handleAuthRedirect } = window.MyFKLabLayout;
 
     const form = document.getElementById('penaltyForm');
-    const studentSelect = document.getElementById('studentId');
+    const studentInput = document.getElementById('studentLookup');
+    const studentDatalist = document.getElementById('studentOptions');
     const violationSelect = document.getElementById('violation');
     const pointsInput = document.getElementById('demeritPoints');
     const fineInput = document.getElementById('fineAmount');
@@ -11,15 +12,21 @@ document.addEventListener('DOMContentLoaded', () => {
     const dueDateInput = document.getElementById('dueDate');
     const remarksInput = document.getElementById('remarks');
     const alertBanner = document.getElementById('alertBanner');
+    const thresholdBanner = document.getElementById('thresholdBanner');
     const submitBtn = document.getElementById('submitPenaltyBtn');
+    const loggedReturnsBody = document.getElementById('loggedReturnsBody');
 
     const previewStudent = document.getElementById('previewStudent');
     const previewViolation = document.getElementById('previewViolation');
     const previewPoints = document.getElementById('previewPoints');
+    const previewProjected = document.getElementById('previewProjected');
     const previewFine = document.getElementById('previewFine');
 
+    let studentsList = [];
+    let violationsList = [];
     let violationsMap = {};
     let allBorrowings = [];
+    let loggedReturns = [];
 
     const params = new URLSearchParams(window.location.search);
     const editId = params.get('edit') ? Number(params.get('edit')) : 0;
@@ -35,13 +42,33 @@ document.addEventListener('DOMContentLoaded', () => {
         alertBanner.className = `alert-banner ${type}`;
     }
 
+    function findMatchedStudent(raw) {
+        const val = (raw || '').trim().toUpperCase();
+        if (!val) return null;
+        return studentsList.find(s =>
+            String(s.user_id) === val ||
+            (s.matric_number && s.matric_number.toUpperCase() === val)
+        ) || null;
+    }
+
     function updatePreview() {
-        const stuOpt = studentSelect.options[studentSelect.selectedIndex];
+        const matched = findMatchedStudent(studentInput.value);
         const vioOpt = violationSelect.options[violationSelect.selectedIndex];
-        previewStudent.textContent = (stuOpt && stuOpt.value) ? stuOpt.text : '—';
+        const addedPts = Number(pointsInput.value || 0);
+
+        previewStudent.textContent = matched
+            ? `${matched.name} (${matched.matric_number || matched.user_id})`
+            : (studentInput.value.trim() || '—');
         previewViolation.textContent = (vioOpt && vioOpt.value) ? vioOpt.text : '—';
-        previewPoints.textContent = `${Number(pointsInput.value || 0)} pts`;
+        previewPoints.textContent = `+${addedPts} pts`;
         previewFine.textContent = `RM ${Number(fineInput.value || 0).toFixed(2)}`;
+
+        if (matched && !editId) {
+            const currentPts = Number(matched.current_points || 0);
+            previewProjected.textContent = `${currentPts} → ${currentPts + addedPts} pts`;
+        } else {
+            previewProjected.textContent = '—';
+        }
     }
 
     function populateBorrowings(selectedStudentId, selectedBorrowingId = '') {
@@ -73,7 +100,66 @@ document.addEventListener('DOMContentLoaded', () => {
         updatePreview();
     }
 
-    // Load form options & optional edit record from penaltyissue.php
+    function renderLoggedReturns() {
+        if (!loggedReturnsBody) return;
+        if (loggedReturns.length === 0) {
+            loggedReturnsBody.innerHTML = '<tr><td colspan="5" class="empty-cell">No unpenalized damaged, missing, or overdue returns found.</td></tr>';
+            return;
+        }
+
+        loggedReturnsBody.innerHTML = loggedReturns.map((r, idx) => {
+            const issue = r.return_condition && r.return_condition !== 'Good'
+                ? r.return_condition
+                : (r.borrowing_status === 'Missing' ? 'Missing' : 'Late Return');
+            const isDamage = issue === 'Severe Damage' || issue === 'Missing' || issue === 'Minor Damage';
+            return `
+                <tr>
+                    <td><span class="serial-badge">#${r.borrowing_id}</span></td>
+                    <td>
+                        <span class="cell-primary">${escapeHtml(r.student_name)}</span>
+                        <span class="cell-secondary">${escapeHtml(r.matric_number || `User #${r.student_id}`)}</span>
+                    </td>
+                    <td>${escapeHtml(r.equipment_name)}</td>
+                    <td><span class="status-pill ${isDamage ? 'overdue' : 'warning'}">${escapeHtml(issue)}</span></td>
+                    <td>
+                        <button type="button" class="btn-xs btn-xs-teal use-return-btn" data-index="${idx}">Use in form</button>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+
+        document.querySelectorAll('.use-return-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const row = loggedReturns[Number(btn.getAttribute('data-index'))];
+                if (!row) return;
+
+                studentInput.value = row.matric_number || String(row.student_id);
+                populateBorrowings(row.student_id, row.borrowing_id);
+
+                // Match violation type automatically (Damage/Missing vs Late Return)
+                const isDamage = (row.return_condition && row.return_condition !== 'Good') || row.borrowing_status === 'Missing';
+                const targetVio = violationsList.find(v =>
+                    isDamage ? /damage|loss/i.test(v.type_name) : /late/i.test(v.type_name)
+                );
+                if (targetVio) {
+                    violationSelect.value = String(targetVio.violation_type_id);
+                    syncViolationPoints(true);
+                }
+
+                if (row.condition_notes) {
+                    remarksInput.value = row.condition_notes;
+                } else {
+                    remarksInput.value = isDamage
+                        ? `Return condition: ${row.return_condition || row.borrowing_status} (${row.equipment_name})`
+                        : `Late return for borrowing #${row.borrowing_id} (${row.equipment_name})`;
+                }
+
+                updatePreview();
+                form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            });
+        });
+    }
+
     const fetchUrl = editId > 0 ? `penaltyissue.php?edit=${editId}` : 'penaltyissue.php';
     fetch(fetchUrl)
         .then(res => res.json())
@@ -86,29 +172,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
             applyUserSession(data.user, 'penaltyissue');
 
-            // Populate Students
-            const students = data.students || [];
-            if (students.length === 0) {
-                studentSelect.innerHTML = '<option value="">No registered students found</option>';
-            } else {
-                studentSelect.innerHTML = '<option value="">-- Select student --</option>' +
-                    students.map(s => {
-                        const label = s.matric_number ? `${s.name} (${s.matric_number})` : s.name;
-                        return `<option value="${s.user_id}">${escapeHtml(label)}</option>`;
-                    }).join('');
+            studentsList = data.students || [];
+            if (studentDatalist) {
+                studentDatalist.innerHTML = studentsList.map(s => {
+                    const code = s.matric_number || String(s.user_id);
+                    return `<option value="${escapeHtml(code)}">${escapeHtml(s.name)} (${Number(s.current_points || 0)} pts)</option>`;
+                }).join('');
             }
 
-            // Populate Violations & Tariff Guide
-            const violations = data.violations || [];
+            violationsList = data.violations || [];
             violationsMap = {};
-            violationSelect.innerHTML = violations.map(v => {
+            violationSelect.innerHTML = violationsList.map(v => {
                 violationsMap[String(v.violation_type_id)] = v;
                 return `<option value="${v.violation_type_id}">${escapeHtml(v.type_name)}</option>`;
             }).join('');
 
             const tariffList = document.querySelector('.tariff-list');
-            if (tariffList && violations.length) {
-                tariffList.innerHTML = violations.map(v => {
+            if (tariffList && violationsList.length) {
+                tariffList.innerHTML = violationsList.map(v => {
                     const isDanger = Number(v.demerit_points) >= 20;
                     return `
                         <div class="tariff-item">
@@ -125,7 +206,9 @@ document.addEventListener('DOMContentLoaded', () => {
             allBorrowings = data.borrowings || [];
             populateBorrowings('');
 
-            // Edit Mode pre-fill
+            loggedReturns = data.logged_returns || [];
+            renderLoggedReturns();
+
             if (editId > 0 && data.penalty) {
                 const p = data.penalty;
                 const code = p.qr_code || `PEN-${p.penalty_id}`;
@@ -133,7 +216,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.getElementById('topbarCrumb').textContent = `Edit penalty • ${code}`;
                 submitBtn.textContent = 'Save Changes';
 
-                studentSelect.value = String(p.student_id);
+                studentInput.value = p.matric_number || String(p.student_id);
                 violationSelect.value = String(p.violation_type_id);
                 fineInput.value = Number(p.fine_amount).toFixed(2);
                 dueDateInput.value = p.due_date;
@@ -150,8 +233,9 @@ document.addEventListener('DOMContentLoaded', () => {
             showAlert('Network error loading form options.', 'error');
         });
 
-    studentSelect.addEventListener('change', () => {
-        populateBorrowings(studentSelect.value);
+    studentInput.addEventListener('input', () => {
+        const matched = findMatchedStudent(studentInput.value);
+        populateBorrowings(matched ? matched.user_id : '');
         updatePreview();
     });
 
@@ -160,15 +244,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
     form.addEventListener('submit', (e) => {
         e.preventDefault();
-        if (!studentSelect.value) {
-            showAlert('Please select a student.', 'error');
+        thresholdBanner.style.display = 'none';
+
+        const lookupVal = studentInput.value.trim();
+        if (!lookupVal) {
+            showAlert('Please enter a Student ID or Matric Number.', 'error');
             return;
         }
 
         submitBtn.disabled = true;
         const payload = {
             penalty_id: editId,
-            student_id: Number(studentSelect.value),
+            student_lookup: lookupVal,
             violation_type_id: Number(violationSelect.value),
             borrowing_id: borrowingSelect.value || '',
             fine_amount: Number(fineInput.value || 0),
@@ -185,12 +272,22 @@ document.addEventListener('DOMContentLoaded', () => {
             .then(resp => {
                 submitBtn.disabled = false;
                 if (handleAuthRedirect(resp)) return;
+
                 if (resp.status === 'success') {
                     showAlert(resp.message || 'Penalty saved successfully.', 'success');
+
+                    // Alternative Flow A1: Inform user if enforcement threshold reached / privileges revoked
+                    const enf = resp.enforcement;
+                    if (enf && (enf.threshold_crossed || Number(enf.revoke_borrowing) === 1 || Number(enf.revoke_booking) === 1)) {
+                        const endLabel = enf.end_date ? `until ${enf.end_date}` : 'for the entire study duration';
+                        thresholdBanner.textContent = `Enforcement Threshold (${enf.total_points} pts): ${enf.enforcement_type} (${endLabel}).`;
+                        thresholdBanner.style.display = 'block';
+                    }
+
                     if (resp.penalty_id) {
                         setTimeout(() => {
                             window.location.href = `penaltydetails.html?id=${resp.penalty_id}`;
-                        }, 900);
+                        }, 1600);
                     }
                 } else {
                     showAlert(resp.message || 'Failed to save penalty.', 'error');

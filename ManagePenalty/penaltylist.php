@@ -1,13 +1,13 @@
 <?php
 // ManagePenalty/penaltylist.php
-// Admin / Staff Penalty List & Delete API (Students are strictly blocked)
+// Penalty List & Delete API (Students blocked; Delete restricted to Lab Technical Staff & System Admin)
 
 require_once __DIR__ . '/../shared/includes/db.php';
 require_once __DIR__ . '/../shared/includes/auth.php';
 
-$user = requireStaffOrAdminJson();
-
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $user = requirePenaltyManagerJson();
+
     $input = json_decode(file_get_contents('php://input'), true);
     if (!is_array($input)) {
         $input = $_POST;
@@ -47,6 +47,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     jsonResponse(['status' => 'error', 'message' => 'Invalid action or penalty ID.'], 400);
 }
+
+$user = requireStaffOrAdminJson();
 
 try {
     $violations = $pdo->query('SELECT violation_type_id, type_name, demerit_points FROM violation ORDER BY violation_type_id ASC')->fetchAll();
@@ -103,6 +105,7 @@ try {
     jsonResponse([
         'status'     => 'success',
         'user'       => $user,
+        'can_manage' => canManagePenalties($user['role_name']),
         'violations' => $violations,
         'kpis'       => [
             'total'   => $total,

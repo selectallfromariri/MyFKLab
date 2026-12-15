@@ -39,7 +39,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    function applyPermissions(permissions, penaltyId) {
+    function applyPermissions(permissions, penaltyId, isStudent) {
         const canEdit = Boolean(permissions && permissions.can_edit);
         const canDelete = Boolean(permissions && permissions.can_delete);
         const canMarkPaid = Boolean(permissions && permissions.can_mark_paid);
@@ -48,7 +48,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!canDelete && deleteBtn) deleteBtn.remove();
         if (!canMarkPaid && markPaidBtn) markPaidBtn.remove();
 
-        if (!canEdit && backBtn) {
+        if (isStudent && backBtn) {
             backBtn.href = 'penaltymy.html';
             backBtn.innerHTML = '&larr; Back to My Penalties';
         }
@@ -72,6 +72,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const code = p.qr_code || `PEN-${p.penalty_id}`;
         const displayStatus = p.display_status || p.payment_status;
+        const fineFormatted = `RM ${Number(p.fine_amount).toFixed(2)}`;
 
         document.getElementById('detailHeading').textContent = `Penalty details • ${code}`;
         document.getElementById('detailTotalPoints').textContent = `${Number(summary.total_points || 0)} pts`;
@@ -87,7 +88,11 @@ document.addEventListener('DOMContentLoaded', () => {
             ? `#${p.borrowing_id} • ${p.equipment_name}`
             : 'Lab Conduct (No equipment loan)';
         document.getElementById('detailPoints').textContent = `+${Number(p.demerit_points)} points`;
-        document.getElementById('detailFine').textContent = `RM ${Number(p.fine_amount).toFixed(2)}`;
+        document.getElementById('detailFine').textContent = fineFormatted;
+
+        const issuedAtEl = document.getElementById('detailIssuedAt');
+        if (issuedAtEl) issuedAtEl.textContent = p.issued_at_label || '—';
+
         document.getElementById('detailDueDate').textContent = p.due_date;
         document.getElementById('detailIssuer').textContent = `${p.issued_by_name} (${p.issued_by_role})`;
         document.getElementById('detailRemarks').textContent = p.remarks || 'No additional remarks recorded.';
@@ -99,9 +104,22 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('qrStudentDisplay').textContent = p.matric_number
             ? `${p.student_name} • ${p.matric_number}`
             : p.student_name;
-        document.getElementById('qrMetaDisplay').textContent = `RM ${Number(p.fine_amount).toFixed(2)} • ${displayStatus}`;
+        const vioEl = document.getElementById('qrViolationDisplay');
+        if (vioEl) {
+            vioEl.textContent = `${p.violation_name} (+${Number(p.demerit_points)} pts)`;
+        }
+        document.getElementById('qrMetaDisplay').textContent = `${fineFormatted} • Due ${p.due_date} • ${displayStatus}`;
 
-        renderQr(`${code}|${p.matric_number || p.student_id}|RM${Number(p.fine_amount).toFixed(2)}|${displayStatus}`);
+        // QR receipt encodes violation details, fine amount, and payment due date
+        const qrPayload = [
+            `Receipt:${code}`,
+            `Student:${p.matric_number || p.student_id}`,
+            `Violation:${p.violation_name}(+${Number(p.demerit_points)}pts)`,
+            `Fine:${fineFormatted}`,
+            `Due:${p.due_date}`,
+            `Status:${displayStatus}`
+        ].join('|');
+        renderQr(qrPayload);
 
         if (p.payment_status === 'Paid' && markPaidBtn && document.body.contains(markPaidBtn)) {
             markPaidBtn.disabled = true;
@@ -120,9 +138,10 @@ document.addEventListener('DOMContentLoaded', () => {
             if (handleAuthRedirect(data)) return;
 
             applyUserSession(data.user, 'penaltydetails');
+            const isStudent = data.user && data.user.role_name === 'Student';
 
             if (data.status === 'empty') {
-                applyPermissions(data.permissions, 0);
+                applyPermissions(data.permissions, 0, isStudent);
                 showAlert(data.message || 'No penalty records found.', 'error');
                 return;
             }
@@ -132,7 +151,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
-            applyPermissions(data.permissions, data.penalty.penalty_id);
+            applyPermissions(data.permissions, data.penalty.penalty_id, isStudent);
             populate(data);
         })
         .catch(() => {

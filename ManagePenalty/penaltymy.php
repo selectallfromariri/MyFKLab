@@ -1,17 +1,23 @@
 <?php
 // ManagePenalty/penaltymy.php
-// Student My Penalties API (returns only the authenticated user's own penalties & demerit summary)
+// Student My Penalties API (returns only the authenticated user's own penalties & enforcement privileges)
 
 require_once __DIR__ . '/../shared/includes/db.php';
 require_once __DIR__ . '/../shared/includes/auth.php';
 
 $user = requireAuthJson();
+if (isStaffOrAdmin($user['role_name'])) {
+    jsonResponse([
+        'status'   => 'forbidden',
+        'message'  => 'Access denied. My Penalties is only for student accounts.',
+        'redirect' => 'penaltydboard.html',
+    ], 403);
+}
 $user = enrichUserMatric($pdo, $user);
 
 try {
     $studentId = $user['user_id'];
 
-    // 1. Penalties belonging strictly to this user
     $stmt = $pdo->prepare("
         SELECT
             p.penalty_id,
@@ -39,7 +45,6 @@ try {
     $stmt->execute([':sid' => $studentId]);
     $penalties = $stmt->fetchAll();
 
-    // 2. Total demerit points & outstanding fine
     $totalPoints = 0;
     $outstandingFine = 0.0;
     foreach ($penalties as $p) {
@@ -49,7 +54,6 @@ try {
         }
     }
 
-    // 3. Active Enforcement
     $enfStmt = $pdo->prepare("
         SELECT se.start_date, se.end_date, e.enforcement_type, e.revoke_borrowing, e.revoke_booking
         FROM student_enforcement se
@@ -69,6 +73,8 @@ try {
             'total_points'     => $totalPoints,
             'enforcement_type' => $activeEnf['enforcement_type'] ?? 'Clear (No enforcement)',
             'end_date'         => $activeEnf ? ($activeEnf['end_date'] ?? 'Entire study duration') : '—',
+            'revoke_borrowing' => $activeEnf ? (int)$activeEnf['revoke_borrowing'] : 0,
+            'revoke_booking'   => $activeEnf ? (int)$activeEnf['revoke_booking'] : 0,
             'outstanding_fine' => $outstandingFine,
         ],
         'penalties' => $penalties,

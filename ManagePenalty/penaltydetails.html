@@ -16,7 +16,7 @@
         <!-- Left Sticky Sidebar -->
         <aside class="sidebar">
             <div class="sidebar-brand">
-                <img src="../shared/assets/ump;logo.png" alt="UMPSA Logo" class="brand-logo-img">
+                <img src="../shared/assets/umpsa-logo.png" alt="UMPSA Logo" class="brand-logo-img">
                 <div>
                     <span class="brand-title">MyFKLab</span>
                     <span class="brand-sub">Faculty of Computing</span>
@@ -54,24 +54,6 @@
                     </svg>
                     <span>Issue Penalty</span>
                 </a>
-                <a href="penaltydetails.html" class="nav-item active">
-                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                        <polyline points="14 2 14 8 20 8"></polyline>
-                        <path d="M9 15l2 2 4-4"></path>
-                    </svg>
-                    <span>Penalty Details</span>
-                </a>
-
-                <div class="nav-group-label">Student Portal</div>
-                <a href="penaltymy.html" class="nav-item">
-                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
-                        <line x1="12" y1="9" x2="12" y2="13"></line>
-                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
-                    </svg>
-                    <span>My Penalties</span>
-                </a>
             </nav>
         </aside>
 
@@ -90,12 +72,14 @@
                     </div>
 
                     <div class="user-dropdown" id="userDropdown" role="menu">
-                        <a href="penaltymy.html" class="dropdown-item" role="menuitem">
+                        <a href="penaltydboard.html" class="dropdown-item" role="menuitem">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                                <circle cx="12" cy="7" r="4"></circle>
+                                <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                                <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                                <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+                                <rect x="3" y="14" width="7" height="7" rx="1"></rect>
                             </svg>
-                            <span>My Penalties</span>
+                            <span>Penalty Dashboard</span>
                         </a>
                         <div class="dropdown-divider"></div>
                         <button type="button" id="logoutBtn" class="dropdown-item danger" role="menuitem">
@@ -188,6 +172,10 @@
                                 <strong id="detailFine">—</strong>
                             </div>
                             <div class="detail-field">
+                                <span class="detail-label">Issued at</span>
+                                <strong id="detailIssuedAt">—</strong>
+                            </div>
+                            <div class="detail-field">
                                 <span class="detail-label">Payment due date</span>
                                 <strong id="detailDueDate">—</strong>
                             </div>
@@ -208,7 +196,7 @@
                         <div class="panel-header">
                             <div>
                                 <h3>QR penalty receipt</h3>
-                                <p class="panel-sub">Scan to verify penalty &amp; settlement status</p>
+                                <p class="panel-sub">Scan to verify violation, fine amount &amp; payment due date</p>
                             </div>
                         </div>
 
@@ -220,6 +208,7 @@
                             <div id="qrReceiptCanvas" class="qr-canvas-box"></div>
                             <div class="qr-code-label" id="qrReceiptCode">—</div>
                             <div class="qr-eq-name" id="qrStudentDisplay">Loading...</div>
+                            <div class="qr-eq-meta" id="qrViolationDisplay">—</div>
                             <div class="qr-eq-meta" id="qrMetaDisplay">—</div>
                         </div>
 

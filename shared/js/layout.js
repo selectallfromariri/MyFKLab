@@ -44,16 +44,24 @@ window.MyFKLabLayout = (() => {
                     </svg>
                     <span>My Penalties</span>
                 </a>
-                ${activePage === 'penaltydetails' ? `
-                <a href="penaltydetails.html" class="nav-item active">
-                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                        <polyline points="14 2 14 8 20 8"></polyline>
-                        <path d="M9 15l2 2 4-4"></path>
-                    </svg>
-                    <span>Penalty Details</span>
-                </a>` : ''}
             `;
+        }
+
+        // Update top-right user dropdown link based on role
+        const userDropdown = document.getElementById('userDropdown');
+        if (userDropdown) {
+            const firstLink = userDropdown.querySelector('a.dropdown-item');
+            if (firstLink) {
+                if (user.role_name === 'Student') {
+                    firstLink.href = 'penaltymy.html';
+                    const label = firstLink.querySelector('span');
+                    if (label) label.textContent = 'My Penalties';
+                } else {
+                    firstLink.href = 'penaltydboard.html';
+                    const label = firstLink.querySelector('span');
+                    if (label) label.textContent = 'Penalty Dashboard';
+                }
+            }
         }
     }
 

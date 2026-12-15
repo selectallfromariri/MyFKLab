@@ -15,7 +15,7 @@
         <!-- Left Sticky Sidebar -->
         <aside class="sidebar">
             <div class="sidebar-brand">
-                <img src="../shared/assets/ump;logo.png" alt="UMPSA Logo" class="brand-logo-img">
+                <img src="../shared/assets/umpsa-logo.png" alt="UMPSA Logo" class="brand-logo-img">
                 <div>
                     <span class="brand-title">MyFKLab</span>
                     <span class="brand-sub">Faculty of Computing</span>
@@ -53,24 +53,6 @@
                     </svg>
                     <span>Issue Penalty</span>
                 </a>
-                <a href="penaltydetails.html" class="nav-item">
-                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                        <polyline points="14 2 14 8 20 8"></polyline>
-                        <path d="M9 15l2 2 4-4"></path>
-                    </svg>
-                    <span>Penalty Details</span>
-                </a>
-
-                <div class="nav-group-label">Student Portal</div>
-                <a href="penaltymy.html" class="nav-item">
-                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
-                        <line x1="12" y1="9" x2="12" y2="13"></line>
-                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
-                    </svg>
-                    <span>My Penalties</span>
-                </a>
             </nav>
         </aside>
 
@@ -89,12 +71,14 @@
                     </div>
 
                     <div class="user-dropdown" id="userDropdown" role="menu">
-                        <a href="penaltymy.html" class="dropdown-item" role="menuitem">
+                        <a href="penaltydboard.html" class="dropdown-item" role="menuitem">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                                <circle cx="12" cy="7" r="4"></circle>
+                                <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                                <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                                <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+                                <rect x="3" y="14" width="7" height="7" rx="1"></rect>
                             </svg>
-                            <span>My Penalties</span>
+                            <span>Penalty Dashboard</span>
                         </a>
                         <div class="dropdown-divider"></div>
                         <button type="button" id="logoutBtn" class="dropdown-item danger" role="menuitem">
@@ -115,15 +99,43 @@
                     <div>
                         <span class="portal-eyebrow">NEW VIOLATION RECORD</span>
                         <h1 id="formPageTitle">Issue penalty</h1>
-                        <p>Record a lab violation, assign demerit points and fine amount, and set a payment due date.</p>
+                        <p>Select a logged equipment return violation or enter student matric ID to issue a penalty notice and QR receipt.</p>
                     </div>
                     <div class="header-btn-group">
                         <a href="penaltylist.html" class="btn-secondary">&larr; Back to list</a>
                     </div>
                 </div>
 
-                <!-- Feedback Banner -->
+                <!-- Feedback & Threshold Alert Banners -->
                 <div class="alert-banner" id="alertBanner" role="alert"></div>
+                <div class="alert-banner warning-banner" id="thresholdBanner" role="status" style="display:none;"></div>
+
+                <!-- Logged Violations from Module 3 (Inspected Returns / Overdue Borrowings) -->
+                <section class="panel-card" id="loggedReturnsCard">
+                    <div class="panel-header">
+                        <div>
+                            <h3>Logged violations &amp; inspected returns</h3>
+                            <p class="panel-sub">Damaged, missing, or overdue equipment returns pending penalty issuance</p>
+                        </div>
+                        <span class="query-tag">Module 3 &rarr; 4</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Borrowing</th>
+                                    <th>Student</th>
+                                    <th>Equipment</th>
+                                    <th>Condition / Issue</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="loggedReturnsBody">
+                                <tr><td colspan="5" class="empty-cell">Checking logged return violations...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
 
                 <!-- 2-Column Form Workspace -->
                 <div class="issue-grid">
@@ -132,17 +144,16 @@
                         <div class="panel-header">
                             <div>
                                 <h3>Penalty form</h3>
-                                <p class="panel-sub">Fill in the student matric ID, violation details, and settlement deadline</p>
+                                <p class="panel-sub">Enter Student ID or Matric No., violation type, fine amount, and due date</p>
                             </div>
                         </div>
 
                         <form id="penaltyForm" class="form-stack">
                             <div class="form-grid-2">
                                 <div class="form-group">
-                                    <label for="studentId">Student (Name &amp; Matric No.)</label>
-                                    <select id="studentId" name="student_id" class="form-control" required>
-                                        <option value="">Loading students...</option>
-                                    </select>
+                                    <label for="studentLookup">Student ID or Matric No.</label>
+                                    <input type="text" id="studentLookup" name="student_lookup" list="studentOptions" class="form-control" placeholder="Type Matric (e.g. CB25156) or User ID" required autocomplete="off">
+                                    <datalist id="studentOptions"></datalist>
                                 </div>
 
                                 <div class="form-group">
@@ -167,7 +178,7 @@
 
                             <div class="form-grid-2">
                                 <div class="form-group">
-                                    <label for="borrowing">Borrowing record (optional)</label>
+                                    <label for="borrowing">Linked borrowing record (optional)</label>
                                     <select id="borrowing" name="borrowing_id" class="form-control">
                                         <option value="">-- None (Lab Conduct Penalty) --</option>
                                     </select>
@@ -196,47 +207,29 @@
                         <div class="panel-header">
                             <div>
                                 <h3>Standard tariff guide</h3>
-                                <p class="panel-sub">Recommended demerit points &amp; fines by offence</p>
+                                <p class="panel-sub">Demerit points assigned by violation severity</p>
                             </div>
                         </div>
 
-                        <div class="tariff-list">
-                            <div class="tariff-item">
-                                <div>
-                                    <strong>Late Return</strong>
-                                    <span>Equipment returned after due time</span>
-                                </div>
-                                <span class="tariff-badge">5 pts &bull; RM 10</span>
-                            </div>
-                            <div class="tariff-item">
-                                <div>
-                                    <strong>Lab Policy Breach</strong>
-                                    <span>Misuse of workstation or lab rules</span>
-                                </div>
-                                <span class="tariff-badge">10 pts &bull; RM 25</span>
-                            </div>
-                            <div class="tariff-item">
-                                <div>
-                                    <strong>Hardware Damage / Loss</strong>
-                                    <span>Damaged component or missing kit</span>
-                                </div>
-                                <span class="tariff-badge danger">20 pts &bull; RM 150+</span>
-                            </div>
-                        </div>
+                        <div class="tariff-list"></div>
 
                         <div class="preview-box">
-                            <span class="portal-eyebrow">LIVE SUMMARY</span>
+                            <span class="portal-eyebrow">LIVE SUMMARY &amp; POINTS PREVIEW</span>
                             <div class="preview-row">
-                                <span>Student ID</span>
+                                <span>Student</span>
                                 <strong id="previewStudent">&mdash;</strong>
                             </div>
                             <div class="preview-row">
                                 <span>Violation</span>
-                                <strong id="previewViolation">Late Return</strong>
+                                <strong id="previewViolation">&mdash;</strong>
                             </div>
                             <div class="preview-row">
-                                <span>Demerit points</span>
-                                <strong id="previewPoints">5 pts</strong>
+                                <span>Points added</span>
+                                <strong id="previewPoints">10 pts</strong>
+                            </div>
+                            <div class="preview-row">
+                                <span>Projected total</span>
+                                <strong id="previewProjected">&mdash;</strong>
                             </div>
                             <div class="preview-row">
                                 <span>Total fine</span>
@@ -252,7 +245,7 @@
         <div class="help-widget">
             <div class="help-tooltip" id="helpTooltip" role="tooltip">
                 <strong>Issue Penalty</strong>
-                <p>Select a violation type to auto-fill recommended points and fine amounts, then adjust as needed before submitting.</p>
+                <p>Select a logged violation above or type a student's Matric No. to issue a penalty and enforce demerit thresholds.</p>
             </div>
             <button type="button" class="help-fab" id="helpFab" aria-label="Issue penalty help">?</button>
         </div>

@@ -78,6 +78,19 @@ document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('myEndDate').textContent = summary.end_date || '—';
             document.getElementById('myOutstandingFine').textContent = `RM ${Number(summary.outstanding_fine || 0).toFixed(2)}`;
 
+            const privCard = document.getElementById('privilegeStatusCard');
+            const borrowPill = document.getElementById('borrowPrivPill');
+            const bookingPill = document.getElementById('bookingPrivPill');
+            if (privCard && borrowPill && bookingPill) {
+                privCard.style.display = 'block';
+                const borrowRevoked = Number(summary.revoke_borrowing) === 1;
+                const bookingRevoked = Number(summary.revoke_booking) === 1;
+                borrowPill.className = `status-pill ${borrowRevoked ? 'overdue' : 'clear'}`;
+                borrowPill.textContent = `Hardware borrowing: ${borrowRevoked ? 'Revoked' : 'Allowed'}`;
+                bookingPill.className = `status-pill ${bookingRevoked ? 'overdue' : 'clear'}`;
+                bookingPill.textContent = `Lab room booking: ${bookingRevoked ? 'Revoked' : 'Allowed'}`;
+            }
+
             myRecords = data.penalties || [];
             render();
         })

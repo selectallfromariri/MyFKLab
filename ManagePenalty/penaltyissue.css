@@ -6,6 +6,12 @@
     align-items: start;
 }
 
+.warning-banner {
+    background-color: #fef6df;
+    border: 1px solid #f4c44e;
+    color: #946800;
+}
+
 .tariff-list {
     display: flex;
     flex-direction: column;

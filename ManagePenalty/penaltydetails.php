@@ -7,14 +7,14 @@ require_once __DIR__ . '/../shared/includes/auth.php';
 
 $user = requireAuthJson();
 $user = enrichUserMatric($pdo, $user);
-$canManage = isStaffOrAdmin($user['role_name']);
+$canManage = canManagePenalties($user['role_name']);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    // Strictly block students from modifying, marking paid, or deleting penalties
+    // Strictly block students & non-managers from modifying, marking paid, or deleting penalties
     if (!$canManage) {
         jsonResponse([
             'status'  => 'forbidden',
-            'message' => 'Access denied. Students can only view penalties and cannot edit, mark as paid, or delete.'
+            'message' => 'Access denied. Only Lab Technical Staff or System Administrators can update or delete penalties.'
         ], 403);
     }
 
@@ -83,7 +83,7 @@ try {
             p.borrowing_id,
             p.remarks,
             p.fine_amount,
-            p.issued_at,
+            DATE_FORMAT(p.issued_at, '%Y-%m-%d %H:%i') AS issued_at_label,
             p.due_date,
             p.payment_status,
             p.paid_at,
@@ -118,8 +118,7 @@ try {
     } elseif ($qrParam !== '') {
         $stmt = $pdo->prepare($baseSql . ' WHERE p.qr_code = :qr LIMIT 1');
         $stmt->execute([':qr' => $qrParam]);
-    } elseif (!$canManage) {
-        // Student opening details without ?id= sees their latest penalty
+    } elseif ($user['role_name'] === 'Student') {
         $stmt = $pdo->prepare($baseSql . ' WHERE p.student_id = :sid ORDER BY p.issued_at DESC, p.penalty_id DESC LIMIT 1');
         $stmt->execute([':sid' => $user['user_id']]);
     } else {
@@ -142,7 +141,7 @@ try {
     }
 
     // Students may ONLY view their own penalty records
-    if (!$canManage && (int)$penalty['student_id'] !== $user['user_id']) {
+    if ($user['role_name'] === 'Student' && (int)$penalty['student_id'] !== $user['user_id']) {
         jsonResponse([
             'status'   => 'forbidden',
             'message'  => 'Access denied. You can only view your own penalty records.',
@@ -182,9 +181,9 @@ try {
         ],
         'penalty'     => $penalty,
         'summary'     => [
-            'total_points'       => $totalPoints,
-            'enforcement_type'   => $activeEnf['enforcement_type'] ?? 'No active enforcement',
-            'end_date'           => $activeEnf ? ($activeEnf['end_date'] ?? 'Entire study duration') : '—',
+            'total_points'     => $totalPoints,
+            'enforcement_type' => $activeEnf['enforcement_type'] ?? 'No active enforcement',
+            'end_date'         => $activeEnf ? ($activeEnf['end_date'] ?? 'Entire study duration') : '—',
         ],
     ]);
 } catch (PDOException $e) {

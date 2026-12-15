@@ -1,16 +1,27 @@
 <?php
 // ManagePenalty/penaltyissue.php
-// Admin / Staff Issue & Edit Penalty API (Students are strictly blocked)
+// Lab Technical Staff & System Administrator Issue / Edit Penalty API
 
 require_once __DIR__ . '/../shared/includes/db.php';
 require_once __DIR__ . '/../shared/includes/auth.php';
 
-$user = requireStaffOrAdminJson();
+$user = requirePenaltyManagerJson();
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     try {
         $students = $pdo->query("
-            SELECT u.user_id, u.name, u.email, u.status, sp.matric_number
+            SELECT
+                u.user_id,
+                u.name,
+                u.email,
+                u.status,
+                sp.matric_number,
+                COALESCE((
+                    SELECT SUM(v.demerit_points)
+                    FROM penalty p
+                    INNER JOIN violation v ON p.violation_type_id = v.violation_type_id
+                    WHERE p.student_id = u.user_id
+                ), 0) AS current_points
             FROM users u
             INNER JOIN role r ON u.role_id = r.role_id
             LEFT JOIN student_profile sp ON u.user_id = sp.user_id
@@ -41,13 +52,46 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
             ORDER BY b.borrowing_id DESC
         ")->fetchAll();
 
+        // Logged violations from Module 3 (damaged/missing/late returns without a penalty yet)
+        $loggedReturns = $pdo->query("
+            SELECT
+                b.borrowing_id,
+                b.user_id AS student_id,
+                stu.name AS student_name,
+                sp.matric_number,
+                e.equipment_name,
+                b.expected_return_at,
+                br.actual_return_at,
+                br.return_condition,
+                br.condition_notes,
+                b.status AS borrowing_status
+            FROM borrowing b
+            INNER JOIN users stu ON b.user_id = stu.user_id
+            LEFT JOIN student_profile sp ON stu.user_id = sp.user_id
+            INNER JOIN equipment e ON b.equipment_id = e.equipment_id
+            LEFT JOIN borrowing_return br ON b.borrowing_id = br.borrowing_id
+            LEFT JOIN penalty p ON b.borrowing_id = p.borrowing_id
+            WHERE p.penalty_id IS NULL
+              AND (
+                  br.return_condition IN ('Minor Damage', 'Severe Damage', 'Missing')
+                  OR b.status = 'Missing'
+                  OR (br.actual_return_at IS NOT NULL AND br.actual_return_at > b.expected_return_at)
+                  OR (b.status = 'Borrowed' AND b.expected_return_at < NOW())
+              )
+            ORDER BY b.borrowing_id DESC
+            LIMIT 15
+        ")->fetchAll();
+
         $editPenalty = null;
         $editId = (int)($_GET['edit'] ?? 0);
         if ($editId > 0) {
             $stmt = $pdo->prepare("
-                SELECT penalty_id, student_id, violation_type_id, borrowing_id, remarks, fine_amount, due_date, payment_status, qr_code
-                FROM penalty
-                WHERE penalty_id = :pid
+                SELECT p.penalty_id, p.student_id, sp.matric_number, u.name AS student_name,
+                       p.violation_type_id, p.borrowing_id, p.remarks, p.fine_amount, p.due_date, p.payment_status, p.qr_code
+                FROM penalty p
+                INNER JOIN users u ON p.student_id = u.user_id
+                LEFT JOIN student_profile sp ON u.user_id = sp.user_id
+                WHERE p.penalty_id = :pid
                 LIMIT 1
             ");
             $stmt->execute([':pid' => $editId]);
@@ -55,12 +99,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         }
 
         jsonResponse([
-            'status'     => 'success',
-            'user'       => $user,
-            'students'   => $students,
-            'violations' => $violations,
-            'borrowings' => $borrowings,
-            'penalty'    => $editPenalty,
+            'status'         => 'success',
+            'user'           => $user,
+            'students'       => $students,
+            'violations'     => $violations,
+            'borrowings'     => $borrowings,
+            'logged_returns' => $loggedReturns,
+            'penalty'        => $editPenalty,
         ]);
     } catch (PDOException $e) {
         jsonResponse(['status' => 'error', 'message' => 'Failed to load penalty form options.'], 500);
@@ -74,7 +119,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     $penaltyId       = (int)($input['penalty_id'] ?? 0);
-    $studentId       = (int)($input['student_id'] ?? 0);
+    $studentLookup   = trim((string)($input['student_lookup'] ?? ($input['student_id'] ?? '')));
     $violationTypeId = (int)($input['violation_type_id'] ?? 0);
     $borrowingIdRaw  = trim((string)($input['borrowing_id'] ?? ''));
     $borrowingId     = $borrowingIdRaw !== '' ? (int)$borrowingIdRaw : null;
@@ -82,26 +127,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $dueDate         = trim((string)($input['due_date'] ?? ''));
     $remarks         = trim((string)($input['remarks'] ?? ''));
 
-    if ($studentId <= 0 || $violationTypeId <= 0 || $fineAmount < 0 || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $dueDate)) {
+    if ($studentLookup === '' || $violationTypeId <= 0 || $fineAmount < 0 || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $dueDate)) {
         jsonResponse(['status' => 'error', 'message' => 'Please complete all required penalty fields with valid values.'], 400);
     }
 
     try {
-        // Verify student exists and has Student role
-        $stuCheck = $pdo->prepare("
-            SELECT u.user_id
+        // Exception Flow E1: Resolve Student by numeric user_id OR Matric Number
+        $numericId = ctype_digit($studentLookup) ? (int)$studentLookup : 0;
+        $stuStmt = $pdo->prepare("
+            SELECT u.user_id, u.name, sp.matric_number
             FROM users u
             INNER JOIN role r ON u.role_id = r.role_id
-            WHERE u.user_id = :sid AND r.role_name = 'Student'
+            LEFT JOIN student_profile sp ON u.user_id = sp.user_id
+            WHERE r.role_name = 'Student'
+              AND (u.user_id = :uid OR UPPER(sp.matric_number) = UPPER(:matric))
             LIMIT 1
         ");
-        $stuCheck->execute([':sid' => $studentId]);
-        if (!$stuCheck->fetch()) {
-            jsonResponse(['status' => 'error', 'message' => 'Selected student account was not found.'], 400);
+        $stuStmt->execute([
+            ':uid'    => $numericId,
+            ':matric' => $studentLookup,
+        ]);
+        $studentRow = $stuStmt->fetch();
+
+        if (!$studentRow) {
+            jsonResponse([
+                'status'     => 'error',
+                'error_code' => 'E1_USER_NOT_FOUND',
+                'message'    => 'User not found. Please enter a valid Student ID or Matric Number (e.g. CB25156).',
+            ], 404);
         }
+        $studentId = (int)$studentRow['user_id'];
 
         // Verify violation type exists
-        $vioCheck = $pdo->prepare('SELECT violation_type_id FROM violation WHERE violation_type_id = :vid LIMIT 1');
+        $vioCheck = $pdo->prepare('SELECT violation_type_id, type_name, demerit_points FROM violation WHERE violation_type_id = :vid LIMIT 1');
         $vioCheck->execute([':vid' => $violationTypeId]);
         if (!$vioCheck->fetch()) {
             jsonResponse(['status' => 'error', 'message' => 'Selected violation type is invalid.'], 400);
@@ -151,17 +209,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($oldStudentId !== $studentId) {
                 syncStudentEnforcement($pdo, $oldStudentId);
             }
-            syncStudentEnforcement($pdo, $studentId);
+            $enforcement = syncStudentEnforcement($pdo, $studentId);
             $pdo->commit();
 
             jsonResponse([
-                'status'     => 'success',
-                'message'    => 'Penalty record updated successfully.',
-                'penalty_id' => $penaltyId,
+                'status'      => 'success',
+                'message'     => 'Penalty record updated successfully.',
+                'penalty_id'  => $penaltyId,
+                'enforcement' => $enforcement,
             ]);
         }
 
-        // Insert new penalty with temporary unique qr_code, then update to FKLAB-PEN-00001 format
+        // Insert new penalty with unique QR receipt code
         $tempQr = 'TMP-' . bin2hex(random_bytes(8));
         $insStmt = $pdo->prepare("
             INSERT INTO penalty (student_id, issued_by, violation_type_id, borrowing_id, remarks, fine_amount, due_date, payment_status, qr_code)
@@ -184,14 +243,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $qrUpd = $pdo->prepare('UPDATE penalty SET qr_code = :qr WHERE penalty_id = :pid');
         $qrUpd->execute([':qr' => $finalQr, ':pid' => $newId]);
 
-        syncStudentEnforcement($pdo, $studentId);
+        $enforcement = syncStudentEnforcement($pdo, $studentId);
         $pdo->commit();
 
         jsonResponse([
-            'status'     => 'success',
-            'message'    => "Penalty {$finalQr} issued successfully.",
-            'penalty_id' => $newId,
-            'qr_code'    => $finalQr,
+            'status'      => 'success',
+            'message'     => "Penalty {$finalQr} issued successfully.",
+            'penalty_id'  => $newId,
+            'qr_code'     => $finalQr,
+            'enforcement' => $enforcement,
         ], 201);
     } catch (PDOException $e) {
         if ($pdo->inTransaction()) {
