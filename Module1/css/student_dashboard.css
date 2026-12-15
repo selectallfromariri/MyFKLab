@@ -1,0 +1,320 @@
+/* Module1/css/student_dashboard.css - Page-specific styles for Student & Staff Dashboard */
+
+/* =========================================================
+   STUDENT HERO WELCOME BANNER
+   ========================================================= */
+.student-hero {
+    background: linear-gradient(135deg, #0b6e6e 0%, #075353 100%);
+    border-radius: 16px;
+    padding: 32px 36px;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    box-shadow: 0 4px 16px rgba(11, 110, 110, 0.14);
+}
+
+.hero-date {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.9px;
+    text-transform: uppercase;
+    color: #f4c44e;
+    margin-bottom: 8px;
+}
+
+.student-hero-copy h1 {
+    font-size: 1.85rem;
+    font-weight: 600;
+    letter-spacing: -0.4px;
+    margin-bottom: 6px;
+    color: #ffffff;
+}
+
+.student-hero-copy p {
+    font-size: 0.88rem;
+    color: rgba(255, 255, 255, 0.82);
+    margin-bottom: 22px;
+}
+
+.btn-hero-gold {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background-color: #f4c44e;
+    color: #1f2937;
+    font-size: 0.85rem;
+    font-weight: 700;
+    padding: 10px 18px;
+    border-radius: 10px;
+    text-decoration: none;
+    transition: background-color 0.2s, transform 0.15s;
+}
+
+.btn-hero-gold:hover {
+    background-color: #eab538;
+    transform: translateY(-1px);
+}
+
+.student-hero-emblem {
+    width: 78px;
+    height: 78px;
+    border-radius: 18px;
+    background-color: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #f4c44e;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+/* =========================================================
+   3 STUDENT ICON KPI CARDS
+   ========================================================= */
+.student-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+}
+
+.student-kpi-card {
+    background-color: #ffffff;
+    border: 1px solid #e6eaed;
+    border-radius: 14px;
+    padding: 20px 22px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+}
+
+.kpi-icon-box {
+    width: 44px;
+    height: 44px;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.kpi-icon-box.teal {
+    background-color: #e6f4f4;
+    color: #0b6e6e;
+}
+
+.kpi-icon-box.gold {
+    background-color: #fef6df;
+    color: #b78103;
+}
+
+.student-kpi-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.kpi-label {
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: #6b7280;
+}
+
+.student-kpi-info .kpi-value {
+    font-size: 1.65rem;
+    font-weight: 700;
+    color: #111827;
+    margin: 2px 0;
+    letter-spacing: -0.5px;
+}
+
+.kpi-meta {
+    font-size: 0.74rem;
+    color: #9ca3af;
+}
+
+/* =========================================================
+   SCHEDULE & QUICK ACTIONS
+   ========================================================= */
+.student-bottom-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 18px;
+}
+
+.section-eyebrow {
+    display: block;
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: #9ca3af;
+    margin-bottom: 3px;
+}
+
+.link-teal-arrow {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #0b6e6e;
+    text-decoration: none;
+}
+
+.link-teal-arrow:hover {
+    text-decoration: underline;
+}
+
+.schedule-item-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background-color: #f9fbfb;
+    border: 1px solid #e6eaed;
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+}
+
+.date-tile {
+    width: 54px;
+    height: 58px;
+    background-color: #0b6e6e;
+    color: #ffffff;
+    border-radius: 11px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.date-day {
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.date-month {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    opacity: 0.85;
+    margin-top: 2px;
+}
+
+.schedule-details {
+    flex: 1;
+    min-width: 0;
+}
+
+.schedule-details strong {
+    display: block;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: #111827;
+}
+
+.sched-room {
+    display: block;
+    font-size: 0.76rem;
+    color: #6b7280;
+    margin: 2px 0 6px 0;
+}
+
+.sched-time {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.75rem;
+    color: #4b5563;
+}
+
+/* Confirmed pill variant (extends .status-pill from layout.css) */
+.status-pill.confirmed {
+    background-color: #e6f4f4;
+    color: #0b6e6e;
+}
+
+.status-pill.confirmed::before {
+    background-color: #0b6e6e;
+}
+
+.schedule-tip-banner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background-color: #fef6df;
+    color: #7c5800;
+    border-radius: 10px;
+    padding: 11px 14px;
+    font-size: 0.78rem;
+    font-weight: 500;
+}
+
+/* 2x2 Quick Action Tiles */
+.quick-actions-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.quick-action-tile {
+    display: flex;
+    flex-direction: column;
+    background-color: #f9fbfb;
+    border: 1px solid #e6eaed;
+    border-radius: 12px;
+    padding: 16px;
+    text-decoration: none;
+    transition: border-color 0.2s, background-color 0.2s, transform 0.15s;
+}
+
+.quick-action-tile:hover {
+    background-color: #ffffff;
+    border-color: #0b6e6e;
+    transform: translateY(-1px);
+}
+
+.qa-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background-color: #e6f4f4;
+    color: #0b6e6e;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 12px;
+}
+
+.quick-action-tile strong {
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: #111827;
+    margin-bottom: 2px;
+}
+
+.quick-action-tile span {
+    font-size: 0.74rem;
+    color: #6b7280;
+}
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+@media (max-width: 1080px) {
+    .student-kpi-grid,
+    .student-bottom-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .student-hero {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 24px;
+    }
+}

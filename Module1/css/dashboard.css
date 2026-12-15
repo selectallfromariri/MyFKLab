@@ -1,0 +1,76 @@
+/* Module1/css/dashboard.css - Page-specific styles for Admin Dashboard */
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+}
+
+.kpi-card {
+    background-color: #ffffff;
+    border: 1px solid #e6eaed;
+    border-radius: 14px;
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+}
+
+.kpi-card.accent-teal {
+    border-top: 3.5px solid #0b6e6e;
+}
+
+.kpi-card.accent-gold {
+    border-top: 3.5px solid #f4c44e;
+}
+
+.kpi-label {
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: #6b7280;
+}
+
+.kpi-value {
+    font-size: 1.85rem;
+    font-weight: 700;
+    color: #111827;
+    margin: 8px 0 4px 0;
+    letter-spacing: -0.5px;
+}
+
+.kpi-meta {
+    font-size: 0.74rem;
+    color: #9ca3af;
+}
+
+.charts-grid,
+.tables-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+}
+
+.query-tag {
+    font-size: 0.7rem;
+    background-color: #e6f4f4;
+    color: #0b6e6e;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.chart-box {
+    position: relative;
+    height: 250px;
+    width: 100%;
+}
+
+@media (max-width: 1080px) {
+    .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .charts-grid,
+    .tables-grid {
+        grid-template-columns: 1fr;
+    }
+}

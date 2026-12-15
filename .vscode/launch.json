@@ -8,7 +8,7 @@
             "type": "chrome",
             "request": "launch",
             "name": "Launch Chrome against localhost",
-            "url": "http://localhost/MyFKLab/Module1/html/login.html",
+            "url": "http://localhost/MyFKLab/Module1/login.php",
             "webRoot": "${workspaceFolder}"
         }
     ]

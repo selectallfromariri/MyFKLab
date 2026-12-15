@@ -73,7 +73,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const formData = new FormData(verifyForm);
         formData.append('action', 'verify');
 
-        fetch('../php/forgot_password.php', {
+        fetch('forgot_password.php', {
             method: 'POST',
             body: formData
         })
@@ -129,7 +129,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const formData = new FormData(resetForm);
         formData.append('action', 'reset');
 
-        fetch('../php/forgot_password.php', {
+        fetch('forgot_password.php', {
             method: 'POST',
             body: formData
         })

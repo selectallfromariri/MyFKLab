@@ -1,0 +1,430 @@
+/* Module1/css/equipment.css */
+/* Note: Core layout, sidebar, topbar, KPIs, and panel-card are handled by css/layout.css */
+
+.header-btn-group {
+    display: flex;
+    gap: 10px;
+}
+
+.btn-gold {
+    background-color: #f4c44e;
+    color: #1f2937;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 18px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.btn-gold:hover {
+    background-color: #eab538;
+}
+
+/* Toolbar & Filter Tabs */
+.toolbar-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+.filter-tabs {
+    display: inline-flex;
+    background-color: #f4f7f8;
+    padding: 4px;
+    border-radius: 10px;
+    gap: 4px;
+}
+
+.filter-tab {
+    border: none;
+    background: transparent;
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #6b7280;
+    cursor: pointer;
+}
+
+.filter-tab.active {
+    background-color: #ffffff;
+    color: #0b6e6e;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+}
+
+.search-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.filter-select,
+.search-input {
+    height: 38px;
+    padding: 0 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 9px;
+    font-size: 0.82rem;
+    color: #111827;
+    background-color: #ffffff;
+}
+
+.search-input {
+    width: 250px;
+}
+
+/* Equipment Inventory Table */
+.table-responsive {
+    overflow-x: auto;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.84rem;
+}
+
+.data-table th {
+    text-align: left;
+    padding: 11px 12px;
+    background-color: #f8fafb;
+    color: #6b7280;
+    font-size: 0.76rem;
+    font-weight: 600;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.data-table td {
+    padding: 13px 12px;
+    border-bottom: 1px solid #f1f5f9;
+    vertical-align: middle;
+}
+
+.cell-primary {
+    display: block;
+    font-weight: 600;
+    color: #111827;
+}
+
+.cell-secondary {
+    display: block;
+    font-size: 0.75rem;
+    color: #6b7280;
+    margin-top: 2px;
+}
+
+.serial-badge {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.77rem;
+    background-color: #f3f4f6;
+    padding: 3px 8px;
+    border-radius: 6px;
+    color: #374151;
+}
+
+/* Status Pills */
+.status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.73rem;
+    font-weight: 600;
+}
+
+.status-pill::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+}
+
+.status-pill.approved,
+.status-pill.available {
+    background-color: #e6f4f4;
+    color: #0b6e6e;
+}
+
+.status-pill.approved::before,
+.status-pill.available::before {
+    background-color: #0b6e6e;
+}
+
+.status-pill.pending,
+.status-pill.borrowed,
+.status-pill.maintenance {
+    background-color: #fef6df;
+    color: #946800;
+}
+
+.status-pill.pending::before,
+.status-pill.borrowed::before,
+.status-pill.maintenance::before {
+    background-color: #e0a800;
+}
+
+.status-pill.rejected,
+.status-pill.damaged {
+    background-color: #fef2f2;
+    color: #b91c1c;
+}
+
+.status-pill.rejected::before,
+.status-pill.damaged::before {
+    background-color: #dc2626;
+}
+
+/* Table Action Buttons */
+.table-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.btn-xs {
+    border: none;
+    border-radius: 7px;
+    padding: 6px 10px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.btn-xs-teal {
+    background-color: #e6f4f4;
+    color: #0b6e6e;
+}
+
+.btn-xs-gold {
+    background-color: #fef6df;
+    color: #946800;
+}
+
+.btn-xs-red {
+    background-color: #fef2f2;
+    color: #dc2626;
+}
+
+.empty-cell {
+    text-align: center;
+    color: #9ca3af;
+    padding: 28px 12px;
+}
+
+/* Modals & Form Controls */
+.modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background-color: rgba(15, 23, 42, 0.5);
+    z-index: 50;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.modal-backdrop.show {
+    display: flex;
+}
+
+.modal-card {
+    width: 100%;
+    max-width: 480px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background-color: #ffffff;
+    border-radius: 16px;
+    padding: 24px 26px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+}
+
+.modal-card.modal-lg {
+    max-width: 620px;
+}
+
+.modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.modal-header h3 {
+    font-size: 1.12rem;
+    font-weight: 700;
+}
+
+.modal-sub {
+    font-size: 0.8rem;
+    color: #6b7280;
+    margin-top: 3px;
+}
+
+.btn-icon-close {
+    border: none;
+    background: transparent;
+    font-size: 1.5rem;
+    line-height: 1;
+    color: #9ca3af;
+    cursor: pointer;
+}
+
+.form-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.form-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.form-group label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #1f2937;
+}
+
+.form-control {
+    height: 40px;
+    padding: 0 12px;
+    border-radius: 9px;
+    border: 1px solid #e5e7eb;
+    font-size: 0.84rem;
+}
+
+.modal-actions {
+    margin-top: 20px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.modal-actions.space-between {
+    justify-content: space-between;
+}
+
+.btn-teal {
+    background-color: #0b6e6e;
+    color: #ffffff;
+    border: none;
+    border-radius: 9px;
+    padding: 9px 16px;
+    font-size: 0.83rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-secondary {
+    background-color: #f3f4f6;
+    color: #374151;
+    border: 1px solid #e5e7eb;
+    border-radius: 9px;
+    padding: 9px 15px;
+    font-size: 0.83rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.modal-divider {
+    border: none;
+    border-top: 1px solid #e5e7eb;
+    margin: 18px 0;
+}
+
+.meta-subform h4 {
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-bottom: 10px;
+    color: #0b6e6e;
+}
+
+/* Printable QR Asset Tag */
+.qr-tag-card {
+    border: 2px dashed #0b6e6e;
+    border-radius: 14px;
+    padding: 20px;
+    text-align: center;
+    background-color: #fbfdfd;
+}
+
+.qr-tag-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.76rem;
+    color: #0b6e6e;
+    border-bottom: 1px solid #e5e7eb;
+    padding-bottom: 8px;
+    margin-bottom: 16px;
+}
+
+.qr-canvas-box {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0 auto 12px auto;
+}
+
+.qr-code-label {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #111827;
+    letter-spacing: 0.5px;
+}
+
+.qr-eq-name {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: #0b6e6e;
+    margin-top: 4px;
+}
+
+.qr-eq-meta {
+    font-size: 0.76rem;
+    color: #6b7280;
+    margin-top: 2px;
+}
+
+@media print {
+    body * { visibility: hidden; }
+    #printableQrCard, #printableQrCard * { visibility: visible; }
+    #printableQrCard {
+        position: fixed;
+        left: 20px;
+        top: 20px;
+        width: 300px;
+    }
+}
+
+@media (max-width: 768px) {
+    .toolbar-row,
+    .search-controls {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .search-input {
+        width: 100%;
+    }
+    .form-grid-2 {
+        grid-template-columns: 1fr;
+    }
+}
