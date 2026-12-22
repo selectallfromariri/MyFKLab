@@ -1,43 +1,69 @@
 <?php
-// module3/borrow_equipment.php
+// Module 3/borrow_equipment.php (Student: Browse & Request Equipment)
 require_once 'config.php';
 require_once 'layout.php';
+
+if ($IS_TECH_STAFF) {
+    header('Location: staff_requests.php');
+    exit;
+}
 
 $flashMessage = '';
 $flashType    = 'success';
 
-// CREATE: Submit a new borrowing request
+// CREATE: Submit a new borrowing request (Pending technician approval)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'create_borrowing') {
     $equipmentId      = (int)($_POST['equipment_id'] ?? 0);
     $expectedReturnAt = trim($_POST['expected_return_at'] ?? '');
+    $agreedRules      = isset($_POST['agree_rules']);
+    $expectedSql      = parseLocalDatetimeToSql($expectedReturnAt);
 
-    if ($equipmentId <= 0 || $expectedReturnAt === '') {
-        $flashMessage = 'Please select equipment and an expected return date/time.';
+    if ($equipmentId <= 0 || $expectedSql === null) {
+        $flashMessage = 'Please select equipment and a valid expected return date/time.';
+        $flashType    = 'error';
+    } elseif (!$agreedRules) {
+        $flashMessage = 'Please agree to the borrowing and penalty rules before submitting.';
+        $flashType    = 'error';
+    } elseif (strtotime($expectedSql) <= time()) {
+        $flashMessage = 'Expected return date/time must be in the future.';
         $flashType    = 'error';
     } else {
-        $expectedSql = str_replace('T', ' ', $expectedReturnAt) . ':00';
-        $qrCode      = generateBorrowQr($equipmentId, $CURRENT_USER_ID);
-
-        $stmt = $conn->prepare(
-            "INSERT INTO borrowing (user_id, equipment_id, requested_at, expected_return_at, qr_code, status)
-             VALUES (?, ?, NOW(), ?, ?, 'Pending')"
+        // Prevent duplicate active request/loan for the same student & equipment
+        $dupStmt = $conn->prepare(
+            "SELECT borrowing_id FROM borrowing
+             WHERE user_id = ? AND equipment_id = ? AND status IN ('Pending', 'Confirmed', 'Borrowed')
+             LIMIT 1"
         );
-        $stmt->bind_param('iiss', $CURRENT_USER_ID, $equipmentId, $expectedSql, $qrCode);
+        $dupStmt->bind_param('ii', $CURRENT_USER_ID, $equipmentId);
+        $dupStmt->execute();
+        $hasDup = ($dupStmt->get_result()->num_rows > 0);
+        $dupStmt->close();
 
-        if ($stmt->execute()) {
-            $flashMessage = "Borrowing request submitted! Reference QR: {$qrCode}";
-        } else {
-            $flashMessage = 'Failed to submit request: ' . $conn->error;
+        if ($hasDup) {
+            $flashMessage = 'You already have an active request or loan for this equipment.';
             $flashType    = 'error';
+        } else {
+            $qrCode = generateBorrowQr($equipmentId, $CURRENT_USER_ID);
+            $stmt = $conn->prepare(
+                "INSERT INTO borrowing (user_id, equipment_id, requested_at, expected_return_at, qr_code, status)
+                 VALUES (?, ?, NOW(), ?, ?, 'Pending')"
+            );
+            $stmt->bind_param('iiss', $CURRENT_USER_ID, $equipmentId, $expectedSql, $qrCode);
+
+            if ($stmt->execute()) {
+                $flashMessage = "Borrowing request submitted (Pending technician approval). Reference QR: {$qrCode}";
+            } else {
+                $flashMessage = 'Failed to submit request: ' . $conn->error;
+                $flashType    = 'error';
+            }
+            $stmt->close();
         }
-        $stmt->close();
     }
 }
 
 $search   = trim($_GET['q'] ?? '');
 $category = trim($_GET['category'] ?? '');
 
-// Fetch categories for filter dropdown
 $categories = [];
 $catRes = $conn->query("SELECT category_id, category_name FROM equipment_category ORDER BY category_name ASC");
 if ($catRes) {
@@ -46,7 +72,6 @@ if ($catRes) {
     }
 }
 
-// READ: Fetch equipment with active loan count so available stock is accurate
 $sql = "
     SELECT
         e.equipment_id,
@@ -113,12 +138,12 @@ function pickEquipIcon(string $cat): string {
     return '🧊';
 }
 
-renderLayoutStart('Borrow equipment', 'borrow', $flashMessage, $flashType);
+renderLayoutStart('Browse equipment', 'borrow', $flashMessage, $flashType);
 ?>
 
-<div class="portal-eyebrow">STUDENT / STAFF PORTAL</div>
+<div class="portal-eyebrow">STUDENT PORTAL</div>
 <h1 class="page-heading">Borrow equipment</h1>
-<p class="page-subtitle">Browse available faculty equipment and submit a loan request.</p>
+<p class="page-subtitle">Browse available faculty equipment and submit a loan request for technician approval.</p>
 
 <form method="GET" action="borrow_equipment.php" class="filter-row" id="equipFilterForm">
   <div class="filter-controls">
@@ -216,6 +241,15 @@ renderLayoutStart('Borrow equipment', 'borrow', $flashMessage, $flashType);
         <label class="form-label" for="expectedReturnInput">Expected return date &amp; time</label>
         <input type="datetime-local" name="expected_return_at" id="expectedReturnInput" class="form-control" required />
       </div>
+
+      <div class="rules-box">
+        Requests must be approved by Lab Technical Staff before pickup. Late returns, damaged items, or missing hardware may incur penalties and demerit points.
+      </div>
+
+      <label class="rules-check">
+        <input type="checkbox" name="agree_rules" id="agreeRulesCheckbox" required />
+        <span>I agree to the borrowing and penalty rules.</span>
+      </label>
 
       <div class="modal-actions">
         <button type="button" class="btn-outline-sm" onclick="closeModal('borrowModal')">Cancel</button>

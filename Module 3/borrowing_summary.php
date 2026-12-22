@@ -1,17 +1,25 @@
 <?php
-// module3/borrowing_summary.php
+// Module 3/borrowing_summary.php (Student: Borrowing Summary & Analytics)
 require_once 'config.php';
 require_once 'layout.php';
 
+if ($IS_TECH_STAFF) {
+    header('Location: staff_requests.php');
+    exit;
+}
+
 $range = $_GET['range'] ?? '6m';
 
-// KPI counts for current user
 $stmt = $conn->prepare(
     "SELECT
         COUNT(*) AS total_borrowed,
         SUM(CASE WHEN b.status = 'Returned' AND (br.actual_return_at IS NULL OR br.actual_return_at <= b.expected_return_at) THEN 1 ELSE 0 END) AS returned_on_time,
         SUM(CASE WHEN b.status IN ('Pending', 'Confirmed', 'Borrowed') THEN 1 ELSE 0 END) AS currently_active,
-        SUM(CASE WHEN b.status = 'Missing' OR (br.actual_return_at IS NOT NULL AND br.actual_return_at > b.expected_return_at) THEN 1 ELSE 0 END) AS late_returns
+        SUM(CASE WHEN b.status = 'Borrowed' AND TIMESTAMPDIFF(HOUR, NOW(), b.expected_return_at) <= 48 THEN 1 ELSE 0 END) AS due_within_48h,
+        SUM(CASE WHEN b.status = 'Missing' OR (br.actual_return_at IS NOT NULL AND br.actual_return_at > b.expected_return_at) THEN 1 ELSE 0 END) AS late_returns,
+        COALESCE(SUM(
+            GREATEST(0, TIMESTAMPDIFF(HOUR, COALESCE(b.pickup_at, b.requested_at), COALESCE(br.actual_return_at, b.expected_return_at)))
+        ), 0) AS total_hours
      FROM borrowing b
      LEFT JOIN borrowing_return br ON br.borrowing_id = b.borrowing_id
      WHERE b.user_id = ?"
@@ -21,14 +29,14 @@ $stmt->execute();
 $kpi = $stmt->get_result()->fetch_assoc();
 $stmt->close();
 
-$totalBorrowed  = (int)($kpi['total_borrowed'] ?? 0);
-$returnedOnTime = (int)($kpi['returned_on_time'] ?? 0);
+$totalBorrowed   = (int)($kpi['total_borrowed'] ?? 0);
+$returnedOnTime  = (int)($kpi['returned_on_time'] ?? 0);
 $currentlyActive = (int)($kpi['currently_active'] ?? 0);
-$lateReturns    = (int)($kpi['late_returns'] ?? 0);
+$dueWithin48h    = (int)($kpi['due_within_48h'] ?? 0);
+$lateReturns     = (int)($kpi['late_returns'] ?? 0);
+$totalHours      = (int)($kpi['total_hours'] ?? 0);
+$onTimeRate      = $totalBorrowed > 0 ? (int)round(($returnedOnTime / $totalBorrowed) * 100) : 100;
 
-$onTimeRate = $totalBorrowed > 0 ? (int)round(($returnedOnTime / $totalBorrowed) * 100) : 100;
-
-// Monthly bar chart data
 $monthsCount = ($range === '3m') ? 3 : 6;
 $monthBuckets = [];
 for ($i = $monthsCount - 1; $i >= 0; $i--) {
@@ -63,7 +71,6 @@ foreach ($monthBuckets as $b) {
     }
 }
 
-// Equipment category breakdown
 $catStmt = $conn->prepare(
     "SELECT COALESCE(c.category_name, 'General') AS cat_name, COUNT(*) AS item_cnt
      FROM borrowing b
@@ -88,18 +95,17 @@ foreach ($catRows as $cr) {
 renderLayoutStart('Borrowing summary', 'summary');
 ?>
 
-<div class="portal-eyebrow">STUDENT / STAFF PORTAL</div>
+<div class="portal-eyebrow">STUDENT PORTAL</div>
 <h1 class="page-heading">Borrowing summary</h1>
-<p class="page-subtitle">A personal overview of your equipment borrowing activity.</p>
+<p class="page-subtitle">A personal overview of your equipment borrowing activity (<?= $totalHours ?> hrs total).</p>
 
-<!-- 4 KPI Cards -->
 <div class="kpi-grid">
   <div class="kpi-card">
     <div class="kpi-icon">📦</div>
     <div>
       <div class="kpi-label">Total borrowed</div>
       <div class="kpi-num"><?= $totalBorrowed ?></div>
-      <div class="kpi-sub">Items this academic year</div>
+      <div class="kpi-sub"><?= $totalHours ?> hrs logged</div>
     </div>
   </div>
 
@@ -117,21 +123,20 @@ renderLayoutStart('Borrowing summary', 'summary');
     <div>
       <div class="kpi-label">Currently active</div>
       <div class="kpi-num"><?= $currentlyActive ?></div>
-      <div class="kpi-sub">Active &amp; pending loans</div>
+      <div class="kpi-sub"><?= $dueWithin48h ?> due within 48h</div>
     </div>
   </div>
 
   <div class="kpi-card">
     <div class="kpi-icon">⚠️</div>
     <div>
-      <div class="kpi-label">Late returns</div>
+      <div class="kpi-label">Late / missing</div>
       <div class="kpi-num"><?= $lateReturns ?></div>
       <div class="kpi-sub">Across all loans</div>
     </div>
   </div>
 </div>
 
-<!-- Charts Row -->
 <div class="charts-grid">
   <section class="section-card" style="margin-bottom:0;">
     <div class="chart-header-flex">
@@ -186,7 +191,6 @@ renderLayoutStart('Borrowing summary', 'summary');
   </section>
 </div>
 
-<!-- Performance Banner -->
 <section class="performance-banner">
   <div class="perf-left">
     <div class="perf-icon">📊</div>
@@ -196,7 +200,7 @@ renderLayoutStart('Borrowing summary', 'summary');
         <?= $onTimeRate >= 80 ? 'Excellent borrowing record' : 'Keep an eye on return dates' ?>
       </div>
       <div class="perf-desc">
-        You returned <?= $returnedOnTime ?> of <?= max(1, $totalBorrowed) ?> items on time. Keep returning equipment before its due date to maintain your record.
+        You returned <?= $returnedOnTime ?> of <?= max(1, $totalBorrowed) ?> items on time (<?= $totalHours ?> hrs borrowed). Keep returning equipment before its due date to maintain your record.
       </div>
     </div>
   </div>
