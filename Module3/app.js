@@ -91,8 +91,3 @@ function openQrModal(qrCode, equipName, statusVal, expectedReturnText) {
   document.getElementById('qrDueText').textContent = `Expected return: ${expectedReturnText}`;
   openModal('qrModal');
 }
-
-function showStandaloneNote(message) {
-  alert(message);
-  return false;
-}
