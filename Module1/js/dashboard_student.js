@@ -1,28 +1,13 @@
-// Module1/js/student_dashboard.js
+// module1/js/dashboard_student.js
 document.addEventListener('DOMContentLoaded', () => {
     const userNameEl   = document.getElementById('userName');
     const userRoleEl   = document.getElementById('userRole');
     const userAvatarEl = document.getElementById('userAvatar');
-    const userDropdown = document.getElementById('userDropdown');
-    const logoutBtn    = document.getElementById('logoutBtn');
     const helpFab      = document.getElementById('helpFab');
     const helpTooltip  = document.getElementById('helpTooltip');
 
-    // 1. Reliable Global Click Handler for Avatar Dropdown & Help Tooltip
+    // 1. Floating Help (?) Tooltip Toggle
     document.addEventListener('click', (e) => {
-        const clickedAvatar = e.target.closest('#userAvatar');
-        if (clickedAvatar && userDropdown) {
-            e.stopPropagation();
-            const isOpen = userDropdown.classList.toggle('show');
-            clickedAvatar.setAttribute('aria-expanded', String(isOpen));
-            return;
-        }
-
-        if (userDropdown && !userDropdown.contains(e.target)) {
-            userDropdown.classList.remove('show');
-            if (userAvatarEl) userAvatarEl.setAttribute('aria-expanded', 'false');
-        }
-
         const clickedHelp = e.target.closest('#helpFab');
         if (clickedHelp && helpTooltip) {
             e.stopPropagation();
@@ -35,31 +20,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // 2. Logout Handler
-    if (logoutBtn) {
-        logoutBtn.addEventListener('click', () => {
-            if (!confirm('Are you sure you want to log out of MyFKLab?')) {
-                return;
-            }
-
-            logoutBtn.disabled = true;
-            const labelSpan = logoutBtn.querySelector('span');
-            if (labelSpan) labelSpan.textContent = 'Logging out...';
-
-            fetch('logout.php', {
-                method: 'POST',
-                headers: { 'X-Requested-With': 'XMLHttpRequest' }
-            })
-                .then(res => res.json())
-                .then(data => {
-                    window.location.href = data.redirect || 'login.php';
-                })
-                .catch(() => {
-                    window.location.href = 'logout.php';
-                });
-        });
-    }
-
     function getInitials(fullName) {
         if (!fullName) return 'FK';
         const cleaned = fullName.replace(/\(.*?\)/g, '').trim();
@@ -68,26 +28,17 @@ document.addEventListener('DOMContentLoaded', () => {
         return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
     }
 
-    // 3. Populate Today's Date in Hero & Schedule Tile
+    // 2. Populate Today's Date in Hero Banner
     const now = new Date();
-    const heroDateEl   = document.getElementById('studentHeroDate');
-    const schedDayEl   = document.getElementById('schedDay');
-    const schedMonthEl = document.getElementById('schedMonth');
-
+    const heroDateEl = document.getElementById('studentHeroDate');
     if (heroDateEl) {
         heroDateEl.textContent = now.toLocaleDateString('en-US', {
             weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
         }).toUpperCase();
     }
-    if (schedDayEl) {
-        schedDayEl.textContent = String(now.getDate()).padStart(2, '0');
-    }
-    if (schedMonthEl) {
-        schedMonthEl.textContent = now.toLocaleDateString('en-US', { month: 'short' }).toUpperCase();
-    }
 
-    // 4. Fetch Session & Student Info from student_dashboard.php?ajax=1
-    fetch('student_dashboard.php?ajax=1', {
+    // 3. Fetch Session & Student Info from dashboard_student.php?ajax=1
+    fetch('dashboard_student.php?ajax=1', {
         headers: { 'X-Requested-With': 'XMLHttpRequest' }
     })
         .then(res => res.json())
@@ -99,12 +50,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (data.status !== 'success') {
                 alert(data.message || 'Unable to load student dashboard.');
-                return;
-            }
-
-            // Redirect non-students to dashboard.php
-            if (data.user.role_name !== 'Student') {
-                window.location.href = 'dashboard.php';
                 return;
             }
 

@@ -1,51 +1,19 @@
-// Module1/js/profile.js
+// module1/js/profile.js
 document.addEventListener('DOMContentLoaded', () => {
-    const userAvatarEl    = document.getElementById('userAvatar');
-    const userDropdown    = document.getElementById('userDropdown');
-    const logoutBtn       = document.getElementById('logoutBtn');
-    const toggleEditBtn   = document.getElementById('toggleEditBtn');
-    const cancelEditBtn   = document.getElementById('cancelEditBtn');
-    const profileForm     = document.getElementById('profileForm');
-    const profileActions  = document.getElementById('profileFormActions');
-    const editModeBadge   = document.getElementById('editModeBadge');
-    const alertBanner     = document.getElementById('alertBanner');
-    const passwordForm    = document.getElementById('passwordForm');
-    const deleteModal     = document.getElementById('deleteModal');
-    const deleteAccForm   = document.getElementById('deleteAccountForm');
+    const userAvatarEl   = document.getElementById('userAvatar');
+    const toggleEditBtn  = document.getElementById('toggleEditBtn');
+    const cancelEditBtn  = document.getElementById('cancelEditBtn');
+    const profileForm    = document.getElementById('profileForm');
+    const profileActions = document.getElementById('profileFormActions');
+    const editModeBadge  = document.getElementById('editModeBadge');
+    const alertBanner    = document.getElementById('alertBanner');
+    const passwordForm   = document.getElementById('passwordForm');
+    const deleteModal    = document.getElementById('deleteModal');
+    const deleteAccForm  = document.getElementById('deleteAccountForm');
 
     let currentProfileData = null;
     let cachedPrograms     = [];
     let isEditing          = false;
-
-    // 1. Global Click Handler for Top-Right Avatar Dropdown
-    document.addEventListener('click', (e) => {
-        const clickedAvatar = e.target.closest('#userAvatar');
-        if (clickedAvatar && userDropdown) {
-            e.stopPropagation();
-            const isOpen = userDropdown.classList.toggle('show');
-            clickedAvatar.setAttribute('aria-expanded', String(isOpen));
-            return;
-        }
-
-        if (userDropdown && !userDropdown.contains(e.target)) {
-            userDropdown.classList.remove('show');
-            if (userAvatarEl) userAvatarEl.setAttribute('aria-expanded', 'false');
-        }
-    });
-
-    // 2. Logout Handler
-    if (logoutBtn) {
-        logoutBtn.addEventListener('click', () => {
-            if (!confirm('Are you sure you want to log out of MyFKLab?')) return;
-            fetch('logout.php', {
-                method: 'POST',
-                headers: { 'X-Requested-With': 'XMLHttpRequest' }
-            })
-                .then(res => res.json())
-                .then(data => { window.location.href = data.redirect || 'login.php'; })
-                .catch(() => { window.location.href = 'logout.php'; });
-        });
-    }
 
     function showAlert(message, type = 'success') {
         alertBanner.textContent = message;
@@ -66,85 +34,6 @@ document.addEventListener('DOMContentLoaded', () => {
         return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
     }
 
-    function renderSidebarNav(roleName) {
-        const dashLink = document.getElementById('dashboardHomeLink');
-        const roleNavLinks = document.getElementById('roleNavLinks');
-
-        if (roleName === 'Student') {
-            dashLink.href = 'student_dashboard.php';
-            roleNavLinks.innerHTML = `
-                <div class="nav-group-label">Verification</div>
-                <a href="student_documents.php" class="nav-item">
-                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                        <polyline points="14 2 14 8 20 8"></polyline>
-                    </svg>
-                    <span>Verification docs</span>
-                </a>
-                <div class="nav-group-label">Lab booking</div>
-                <a href="../Module2/book_lab.php" class="nav-item">
-                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <rect x="4" y="2" width="16" height="20" rx="2"></rect>
-                        <path d="M9 22v-4h6v4"></path>
-                    </svg>
-                    <span>Book a lab</span>
-                </a>
-                <a href="../Module2/my_bookings.php" class="nav-item">
-                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <rect x="3" y="4" width="18" height="18" rx="2"></rect>
-                        <line x1="16" y1="2" x2="16" y2="6"></line>
-                        <line x1="8" y1="2" x2="8" y2="6"></line>
-                        <line x1="3" y1="10" x2="21" y2="10"></line>
-                    </svg>
-                    <span>My bookings</span>
-                </a>
-                <div class="nav-group-label">Equipment loans</div>
-                <a href="../Module3/borrow_equipment.php" class="nav-item">
-                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
-                    </svg>
-                    <span>Borrow equipment</span>
-                </a>
-                <a href="../Module3/my_borrowing.php" class="nav-item">
-                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                    </svg>
-                    <span>My borrowing</span>
-                </a>
-            `;
-        } else {
-            dashLink.href = 'dashboard.php';
-            let adminHtml = '';
-            if (roleName === 'System Administrator') {
-                adminHtml += `
-                    <a href="user_management.php" class="nav-item">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                            <circle cx="9" cy="7" r="4"></circle>
-                        </svg>
-                        <span>Users</span>
-                    </a>
-                    <a href="document_verification.php" class="nav-item">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                            <polyline points="14 2 14 8 20 8"></polyline>
-                        </svg>
-                        <span>Student Verification</span>
-                    </a>`;
-            }
-            if (roleName === 'System Administrator' || roleName === 'Lab Technical Staff') {
-                adminHtml += `
-                    <a href="equipment.php" class="nav-item">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
-                        </svg>
-                        <span>Equipment</span>
-                    </a>`;
-            }
-            roleNavLinks.innerHTML = adminHtml ? `<div class="nav-group-label">Management</div>${adminHtml}` : '';
-        }
-    }
-
     function populateProfile(user, programs) {
         currentProfileData = user;
         if (Array.isArray(programs) && programs.length) {
@@ -154,15 +43,18 @@ document.addEventListener('DOMContentLoaded', () => {
         const isStudent = user.role_name === 'Student';
         const initials  = getInitials(user.name);
 
-        renderSidebarNav(user.role_name);
+        // Topbar (rendered by shared/includes/header.php)
+        const topNameEl = document.getElementById('topUserName');
+        const topRoleEl = document.getElementById('topUserRole');
+        if (topNameEl) topNameEl.textContent = user.name;
+        if (topRoleEl) {
+            topRoleEl.textContent = isStudent && user.matric_number
+                ? `Student • ${user.matric_number}`
+                : user.role_name;
+        }
+        if (userAvatarEl) userAvatarEl.textContent = initials;
 
-        // Topbar & Left Identity Summary Card (Full Name, Student/Staff ID, Email, Phone)
-        document.getElementById('topUserName').textContent = user.name;
-        document.getElementById('topUserRole').textContent = isStudent && user.matric_number
-            ? `Student • ${user.matric_number}`
-            : user.role_name;
-        userAvatarEl.textContent = initials;
-
+        // Left Identity Summary Card
         document.getElementById('portalEyebrow').textContent  = isStudent ? 'STUDENT PORTAL' : 'STAFF / ADMIN PORTAL';
         document.getElementById('largeAvatar').textContent    = initials;
         document.getElementById('cardFullName').textContent   = user.name;
@@ -241,7 +133,7 @@ document.addEventListener('DOMContentLoaded', () => {
         .then(res => res.json())
         .then(data => {
             if (data.status === 'unauthenticated') {
-                window.location.href = data.redirect;
+                window.location.href = data.redirect || '/MyFKLabCombine/module1/login.php';
                 return;
             }
             if (data.status !== 'success') {
@@ -318,7 +210,7 @@ document.addEventListener('DOMContentLoaded', () => {
             });
     });
 
-    // Update Password Form with Strict Criteria & Match Validation
+    // Update Password Form
     passwordForm.addEventListener('submit', (e) => {
         e.preventDefault();
         clearAlert();
@@ -382,16 +274,19 @@ document.addEventListener('DOMContentLoaded', () => {
     // Delete Account Modal Open/Close
     document.getElementById('openDeleteModalBtn').addEventListener('click', () => {
         deleteAccForm.reset();
+        deleteModal.classList.remove('hidden');
         deleteModal.classList.add('show');
     });
 
     document.getElementById('closeDeleteModalBtn').addEventListener('click', () => {
         deleteModal.classList.remove('show');
+        deleteModal.classList.add('hidden');
     });
 
     deleteModal.addEventListener('click', (e) => {
         if (e.target === deleteModal) {
             deleteModal.classList.remove('show');
+            deleteModal.classList.add('hidden');
         }
     });
 
@@ -410,24 +305,25 @@ document.addEventListener('DOMContentLoaded', () => {
             },
             body: JSON.stringify({
                 action: 'delete_account',
-                password: document.getElementById('deleteConfirmPassword').value
+                password: document.getElementById('deletePassword').value
             })
         })
             .then(res => res.json())
             .then(data => {
                 if (data.status === 'success') {
                     alert(data.message || 'Your account has been permanently deleted.');
-                    window.location.href = data.redirect || 'login.php';
+                    window.location.href = data.redirect || '/MyFKLabCombine/module1/login.php';
                 } else {
                     confirmBtn.disabled = false;
-                    confirmBtn.textContent = 'Yes, delete my account';
+                    confirmBtn.textContent = 'Permanently delete';
                     deleteModal.classList.remove('show');
+                    deleteModal.classList.add('hidden');
                     showAlert(data.message || 'Unable to delete account.', 'error');
                 }
             })
             .catch(() => {
                 confirmBtn.disabled = false;
-                confirmBtn.textContent = 'Yes, delete my account';
+                confirmBtn.textContent = 'Permanently delete';
                 showAlert('Server error while deleting account.', 'error');
             });
     });

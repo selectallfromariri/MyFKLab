@@ -1,6 +1,18 @@
 <?php
-// Module1/equipment.php
-session_start();
+// module1/equipment.php
+require_once '../shared/includes/auth.php';
+require_once '../shared/includes/db.php';
+
+$pageTitle = 'Lab Equipment & QR Tags';
+$pageCrumb = 'Equipment';
+
+// Dynamic active sidebar key based on query parameters
+$activePage = 'equipment';
+if (isset($_GET['action']) && $_GET['action'] === 'register') {
+    $activePage = 'equipment_register';
+} elseif (isset($_GET['tab']) && $_GET['tab'] === 'approvals') {
+    $activePage = 'equipment_approvals';
+}
 
 $isAjax = (
     $_SERVER['REQUEST_METHOD'] === 'POST' ||
@@ -14,24 +26,41 @@ if ($isAjax) {
     ob_start();
 }
 
-require_once '../shared/includes/db.php';
-
-// 1. Check Authentication
+// 1. Check Authentication & Role (block Students)
 if (!isset($_SESSION['user_id'])) {
     if ($isAjax) {
         if (ob_get_length()) ob_clean();
         header('Content-Type: application/json; charset=utf-8');
         echo json_encode([
             'status'   => 'unauthenticated',
-            'redirect' => 'login.php'
+            'redirect' => '/MyFKLabCombine/module1/login.php'
         ]);
     } else {
-        header('Location: login.php');
+        header('Location: /MyFKLabCombine/module1/login.php');
     }
     exit;
 }
 
-$userId = (int)$_SESSION['user_id'];
+$roleName = $_SESSION['role_name'] ?? '';
+$allowedRoles = ['Lab Technical Staff', 'Lab Administrator', 'System Administrator'];
+
+if (!in_array($roleName, $allowedRoles, true)) {
+    if ($isAjax) {
+        if (ob_get_length()) ob_clean();
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode([
+            'status'   => 'forbidden',
+            'redirect' => '/MyFKLabCombine/module1/dashboard_student.php'
+        ]);
+    } else {
+        requireRole($allowedRoles);
+    }
+    exit;
+}
+
+$userId   = (int)$_SESSION['user_id'];
+$canApprove = ($roleName === 'Lab Administrator');
+$canRegister = ($roleName === 'Lab Technical Staff' || $roleName === 'System Administrator');
 
 if (!isset($pdo) || !($pdo instanceof PDO)) {
     $host = defined('DB_HOST') ? DB_HOST : ($servername ?? ($host ?? 'localhost'));
@@ -114,39 +143,6 @@ function fetchAllEquipment(PDO $pdo): array {
 }
 
 try {
-    $userStmt = $pdo->prepare("
-        SELECT u.user_id, u.name, u.email, r.role_name
-        FROM users u
-        INNER JOIN role r ON u.role_id = r.role_id
-        WHERE u.user_id = ?
-        LIMIT 1
-    ");
-    $userStmt->execute([$userId]);
-    $currentUser = $userStmt->fetch(PDO::FETCH_ASSOC);
-
-    if (!$currentUser) {
-        session_destroy();
-        if ($isAjax) {
-            if (ob_get_length()) ob_clean();
-            header('Content-Type: application/json; charset=utf-8');
-            echo json_encode(['status' => 'unauthenticated', 'redirect' => 'login.php']);
-        } else {
-            header('Location: login.php');
-        }
-        exit;
-    }
-
-    if ($currentUser['role_name'] === 'Student') {
-        if ($isAjax) {
-            if (ob_get_length()) ob_clean();
-            header('Content-Type: application/json; charset=utf-8');
-            echo json_encode(['status' => 'forbidden', 'redirect' => 'student_dashboard.php']);
-        } else {
-            header('Location: student_dashboard.php');
-        }
-        exit;
-    }
-
     seedDefaultEquipmentMeta($pdo);
 
     // 2. Handle AJAX JSON Requests
@@ -166,12 +162,13 @@ try {
             ")->fetchAll(PDO::FETCH_ASSOC);
 
             echo json_encode([
-                'status'     => 'success',
-                'user'       => $currentUser,
-                'equipment'  => fetchAllEquipment($pdo),
-                'categories' => $categories,
-                'locations'  => $locations,
-                'staff'      => $staff
+                'status'      => 'success',
+                'role_name'   => $roleName,
+                'can_approve' => $canApprove,
+                'equipment'   => fetchAllEquipment($pdo),
+                'categories'  => $categories,
+                'locations'   => $locations,
+                'staff'       => $staff
             ]);
             exit;
         }
@@ -223,14 +220,19 @@ try {
 
                 echo json_encode([
                     'status'    => 'success',
-                    'message'   => "Equipment '{$name}' registered (Pending approval for QR tag generation).",
+                    'message'   => "Equipment '{$name}' registered (Pending Lab Administrator approval for QR tag generation).",
                     'equipment' => fetchAllEquipment($pdo)
                 ]);
                 exit;
             }
 
-            // 2. Approve Equipment & Generate Unique QR Code Tag
+            // 2. Approve Equipment & Generate Unique QR Code Tag (Lab Administrator only)
             if ($action === 'approve_equipment') {
+                if (!$canApprove) {
+                    echo json_encode(['status' => 'error', 'message' => 'Only Lab Administrators can approve equipment registrations.']);
+                    exit;
+                }
+
                 $eqId = (int)($input['equipment_id'] ?? 0);
                 if ($eqId <= 0) {
                     echo json_encode(['status' => 'error', 'message' => 'Invalid equipment ID.']);
@@ -257,8 +259,13 @@ try {
                 exit;
             }
 
-            // 3. Reject Equipment Registration
+            // 3. Reject Equipment Registration (Lab Administrator only)
             if ($action === 'reject_equipment') {
+                if (!$canApprove) {
+                    echo json_encode(['status' => 'error', 'message' => 'Only Lab Administrators can reject equipment registrations.']);
+                    exit;
+                }
+
                 $eqId = (int)($input['equipment_id'] ?? 0);
                 if ($eqId <= 0) {
                     echo json_encode(['status' => 'error', 'message' => 'Invalid equipment ID.']);
@@ -423,93 +430,19 @@ try {
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/layout.css">
-    <link rel="stylesheet" href="css/equipment.css?v=2">
+    <link rel="stylesheet" href="../shared/css/layout.css">
+    <link rel="stylesheet" href="css/equipment.css?v=3">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
 <body>
     <div class="app-layout">
-        <!-- Left Sticky Sidebar -->
-        <aside class="sidebar">
-            <div class="sidebar-brand">
-                <img src="../shared/assets/umpsa-logo.png" alt="UMPSA Logo" class="brand-logo-img">
-                <div>
-                    <span class="brand-title">MyFKLab</span>
-                    <span class="brand-sub">Faculty of Computing</span>
-                </div>
-            </div>
-            <div class="brand-gold-bar"></div>
-
-            <nav class="sidebar-nav" id="sidebarNav">
-                <div class="nav-group-label">Overview</div>
-                <a href="dashboard.php" class="nav-item">
-                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <rect x="3" y="3" width="7" height="7" rx="1"></rect>
-                        <rect x="14" y="3" width="7" height="7" rx="1"></rect>
-                        <rect x="14" y="14" width="7" height="7" rx="1"></rect>
-                        <rect x="3" y="14" width="7" height="7" rx="1"></rect>
-                    </svg>
-                    <span>Dashboard</span>
-                </a>
-
-                <div class="nav-group-label" id="adminGroupLabel">Administration</div>
-                <?php if (($currentUser['role_name'] ?? '') === 'System Administrator'): ?>
-                <a href="user_management.php" class="nav-item" id="navUsersLink">
-                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                        <circle cx="9" cy="7" r="4"></circle>
-                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                    </svg>
-                    <span>Users</span>
-                </a>
-                <?php endif; ?>
-                <a href="equipment.php" class="nav-item active">
-                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
-                        <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
-                        <line x1="12" y1="22.08" x2="12" y2="12"></line>
-                    </svg>
-                    <span>Equipment</span>
-                    <span class="nav-badge" id="sidebarPendingEqBadge" style="display:none;">0</span>
-                </a>
-            </nav>
-        </aside>
+        <!-- Centralized Role-Based Sidebar -->
+        <?php include '../shared/includes/sidebar.php'; ?>
 
         <!-- Main Wrapper -->
         <div class="main-wrapper">
-            <header class="topbar">
-                <span class="topbar-crumb">Lab equipment &amp; QR registration</span>
-
-                <div class="user-menu-wrapper" id="userMenuWrapper">
-                    <div class="user-profile-box">
-                        <div class="user-text">
-                            <span class="user-name" id="topUserName"><?= htmlspecialchars($currentUser['name'] ?? 'Loading...') ?></span>
-                            <span class="user-role-sub" id="topUserRole"><?= htmlspecialchars($currentUser['role_name'] ?? 'FK Staff') ?></span>
-                        </div>
-                        <button type="button" class="user-avatar-btn" id="userAvatar" aria-haspopup="true" aria-expanded="false" title="Account menu">FK</button>
-                    </div>
-
-                    <div class="user-dropdown" id="userDropdown" role="menu">
-                        <a href="profile.php" class="dropdown-item" role="menuitem">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                                <circle cx="12" cy="7" r="4"></circle>
-                            </svg>
-                            <span>Manage profile</span>
-                        </a>
-                        <div class="dropdown-divider"></div>
-                        <button type="button" id="logoutBtn" class="dropdown-item danger" role="menuitem">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-                                <polyline points="16 17 21 12 16 7"></polyline>
-                                <line x1="21" y1="12" x2="9" y2="12"></line>
-                            </svg>
-                            <span>Log out</span>
-                        </button>
-                    </div>
-                </div>
-            </header>
+            <!-- Centralized Top Header -->
+            <?php include '../shared/includes/header.php'; ?>
 
             <main class="content-area">
                 <!-- Page Header -->
@@ -517,40 +450,24 @@ try {
                     <div>
                         <span class="portal-eyebrow">INVENTORY &amp; QR TAGGING</span>
                         <h1>Lab equipment registration</h1>
-                        <p>Register laboratory assets, approve technical verification, and generate scannable QR code tags.</p>
+                        <p>
+                            <?php if ($canApprove): ?>
+                                Review pending equipment registrations and approve them to generate scannable QR code tags.
+                            <?php else: ?>
+                                Register laboratory assets for Lab Administrator approval and view scannable QR code tags.
+                            <?php endif; ?>
+                        </p>
                     </div>
-                    <div class="header-btn-group">
-                        <button type="button" class="btn-secondary" id="openQuickMetaBtn">+ Category / Location</button>
-                        <button type="button" class="btn-gold" id="openRegisterEqBtn">+ Register equipment</button>
-                    </div>
+                    <?php if ($canRegister): ?>
+                        <div class="header-btn-group">
+                            <button type="button" class="btn-secondary" id="openQuickMetaBtn">+ Category / Location</button>
+                            <button type="button" class="btn-gold" id="openRegisterEqBtn">+ Register equipment</button>
+                        </div>
+                    <?php endif; ?>
                 </div>
 
                 <!-- Feedback Banner -->
                 <div class="alert-banner" id="alertBanner" role="alert"></div>
-
-                <!-- KPI Strip -->
-                <section class="kpi-grid">
-                    <div class="kpi-card accent-teal">
-                        <span class="kpi-label">Total registered assets</span>
-                        <strong class="kpi-value" id="statTotalEq">0</strong>
-                        <span class="kpi-meta">All lab equipment items</span>
-                    </div>
-                    <div class="kpi-card accent-gold">
-                        <span class="kpi-label">Pending approval</span>
-                        <strong class="kpi-value" id="statPendingEq">0</strong>
-                        <span class="kpi-meta">Awaiting technical staff review</span>
-                    </div>
-                    <div class="kpi-card accent-teal">
-                        <span class="kpi-label">Approved &amp; QR tagged</span>
-                        <strong class="kpi-value" id="statApprovedEq">0</strong>
-                        <span class="kpi-meta">Active QR codes generated</span>
-                    </div>
-                    <div class="kpi-card accent-gold">
-                        <span class="kpi-label">Available for loan</span>
-                        <strong class="kpi-value" id="statAvailableEq">0</strong>
-                        <span class="kpi-meta">Ready for student borrowing</span>
-                    </div>
-                </section>
 
                 <!-- Equipment Inventory Panel -->
                 <section class="panel-card">
@@ -592,15 +509,13 @@ try {
             </main>
         </div>
 
-        <!-- =========================================================
-             MODAL 1: REGISTER NEW EQUIPMENT
-             ========================================================= -->
+        <!-- MODAL 1: REGISTER NEW EQUIPMENT -->
         <div class="modal-backdrop" id="registerEqModal" aria-hidden="true">
             <div class="modal-card modal-lg" role="dialog" aria-labelledby="registerEqTitle">
                 <div class="modal-header">
                     <div>
                         <h3 id="registerEqTitle">Register new lab equipment</h3>
-                        <p class="modal-sub">Items start with Pending registration status until approved by Lab Technical Staff to generate a QR tag.</p>
+                        <p class="modal-sub">Items start with Pending status until approved by a Lab Administrator to generate a QR tag.</p>
                     </div>
                     <button type="button" class="btn-icon-close" data-close-modal="registerEqModal">&times;</button>
                 </div>
@@ -651,9 +566,7 @@ try {
             </div>
         </div>
 
-        <!-- =========================================================
-             MODAL 2: EDIT EQUIPMENT
-             ========================================================= -->
+        <!-- MODAL 2: EDIT EQUIPMENT -->
         <div class="modal-backdrop" id="editEqModal" aria-hidden="true">
             <div class="modal-card modal-lg" role="dialog" aria-labelledby="editEqTitle">
                 <div class="modal-header">
@@ -700,13 +613,13 @@ try {
                                     <option value="Available">Available</option>
                                     <option value="Borrowed">Borrowed</option>
                                     <option value="Maintenance">Maintenance</option>
-                                    <option value="Damaged">Damaged</option>
+                                    <option value="Unavailable">Unavailable</option>
                                 </select>
                             </div>
                         </div>
 
                         <div class="form-group">
-                            <label for="editOwner">Custodian / owner</label>
+                            <label for="editOwner">Custodian / owner (optional)</label>
                             <select id="editOwner" class="form-control">
                                 <option value="">-- Faculty of Computing (Default) --</option>
                             </select>
@@ -721,85 +634,70 @@ try {
             </div>
         </div>
 
-        <!-- =========================================================
-             MODAL 3: QR CODE TAG VIEW & PRINT
-             ========================================================= -->
-        <div class="modal-backdrop" id="qrModal" aria-hidden="true">
-            <div class="modal-card" role="dialog" aria-labelledby="qrModalTitle">
-                <div class="modal-header">
-                    <div>
-                        <h3 id="qrModalTitle">Equipment QR asset tag</h3>
-                        <p class="modal-sub">Scan this QR code to inspect specifications, owner/location, and live availability.</p>
-                    </div>
-                    <button type="button" class="btn-icon-close" data-close-modal="qrModal">&times;</button>
-                </div>
-
-                <div class="qr-tag-card" id="printableQrCard">
-                    <div class="qr-tag-header">
-                        <strong>MyFKLab &bull; UMPSA</strong>
-                        <span>Faculty of Computing</span>
-                    </div>
-                    <div id="qrCanvasContainer" class="qr-canvas-box"></div>
-                    <div class="qr-code-label" id="qrCodeText">FKLAB-EQ-0001</div>
-                    <div class="qr-eq-name" id="qrEqNameDisplay">Equipment Name</div>
-                    <div class="qr-eq-meta" id="qrEqMetaDisplay">Location &bull; Serial</div>
-                </div>
-
-                <div class="modal-actions space-between">
-                    <a href="#" id="openScanPageLink" target="_blank" class="btn-secondary">Open scan page</a>
-                    <button type="button" class="btn-teal" id="printQrBtn">Print QR tag</button>
-                </div>
-            </div>
-        </div>
-
-        <!-- =========================================================
-             MODAL 4: QUICK ADD CATEGORY OR LAB LOCATION
-             ========================================================= -->
+        <!-- MODAL 3: QUICK ADD CATEGORY / LOCATION -->
         <div class="modal-backdrop" id="quickMetaModal" aria-hidden="true">
             <div class="modal-card" role="dialog" aria-labelledby="quickMetaTitle">
                 <div class="modal-header">
                     <div>
                         <h3 id="quickMetaTitle">Add category or lab location</h3>
-                        <p class="modal-sub">Create new equipment categories or UMPSA Faculty of Computing lab rooms.</p>
+                        <p class="modal-sub">Quickly expand equipment categories or UMPSA FK lab rooms.</p>
                     </div>
                     <button type="button" class="btn-icon-close" data-close-modal="quickMetaModal">&times;</button>
                 </div>
 
-                <form id="addCategoryForm" class="meta-subform">
-                    <h4>New equipment category</h4>
-                    <div class="form-stack">
-                        <div class="form-group">
-                            <label for="newCatName">Category name</label>
-                            <input type="text" id="newCatName" class="form-control" placeholder="e.g. Networking & Routers" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="newCatDesc">Description</label>
-                            <input type="text" id="newCatDesc" class="form-control" placeholder="Switches, routers, access points, patch panels">
-                        </div>
-                        <button type="submit" class="btn-teal">Add category</button>
+                <form id="addCategoryForm" class="form-stack" style="margin-bottom: 18px;">
+                    <div class="form-group">
+                        <label for="newCatName">New category name</label>
+                        <input type="text" id="newCatName" class="form-control" placeholder="e.g. Robotics Kits" required>
                     </div>
+                    <div class="form-group">
+                        <label for="newCatDesc">Description (optional)</label>
+                        <input type="text" id="newCatDesc" class="form-control" placeholder="Short description">
+                    </div>
+                    <button type="submit" class="btn-teal">Add category</button>
                 </form>
 
-                <hr class="modal-divider">
+                <hr style="border:none; border-top:1px solid #e5e7eb; margin: 16px 0;">
 
-                <form id="addLocationForm" class="meta-subform">
-                    <h4>New lab location</h4>
+                <form id="addLocationForm" class="form-stack">
                     <div class="form-grid-2">
                         <div class="form-group">
-                            <label for="newLocName">Lab name</label>
-                            <input type="text" id="newLocName" class="form-control" placeholder="e.g. Software Engineering Lab" required>
+                            <label for="newRoomNum">Room number</label>
+                            <input type="text" id="newRoomNum" class="form-control" placeholder="e.g. FK-L05" required>
                         </div>
                         <div class="form-group">
-                            <label for="newRoomNum">Room number</label>
-                            <input type="text" id="newRoomNum" class="form-control" placeholder="e.g. FK-L04" required>
+                            <label for="newLocName">Lab name</label>
+                            <input type="text" id="newLocName" class="form-control" placeholder="e.g. AI Lab" required>
                         </div>
                     </div>
-                    <button type="submit" class="btn-gold" style="margin-top:12px;width:100%;">Add lab location</button>
+                    <button type="submit" class="btn-teal">Add location</button>
                 </form>
+            </div>
+        </div>
+
+        <!-- MODAL 4: VIEW / PRINT QR CODE TAG -->
+        <div class="modal-backdrop" id="qrModal" aria-hidden="true">
+            <div class="modal-card" role="dialog" aria-labelledby="qrModalTitle" style="text-align:center;">
+                <div class="modal-header">
+                    <div style="text-align:left;">
+                        <h3 id="qrModalTitle">Equipment QR Code Tag</h3>
+                        <p class="modal-sub" id="qrModalSub">Scan to view equipment details and availability.</p>
+                    </div>
+                    <button type="button" class="btn-icon-close" data-close-modal="qrModal">&times;</button>
+                </div>
+
+                <div id="qrCodeCanvas" style="display:flex; justify-content:center; padding:16px 0;"></div>
+                <p id="qrCodeText" style="font-weight:700; color:#0b6e6e; margin-bottom:16px;"></p>
+
+                <div class="modal-actions" style="justify-content:center;">
+                    <button type="button" class="btn-secondary" data-close-modal="qrModal">Close</button>
+                    <button type="button" class="btn-teal" onclick="window.print()">Print QR tag</button>
+                </div>
             </div>
         </div>
     </div>
 
-    <script src="js/equipment.js?v=2"></script>
+    <script src="../shared/js/layout.js"></script>
+    <script src="js/equipment.js?v=3"></script>
 </body>
 </html>

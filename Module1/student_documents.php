@@ -1,6 +1,11 @@
 <?php
-// Module1/student_documents.php
-session_start();
+// module1/student_documents.php
+require_once '../shared/includes/auth.php';
+require_once '../shared/includes/db.php';
+
+$pageTitle  = 'Verification Documents';
+$pageCrumb  = 'Verification documents';
+$activePage = 'documents';
 
 $isAjax = (
     $_SERVER['REQUEST_METHOD'] === 'POST' ||
@@ -14,8 +19,6 @@ if ($isAjax) {
     ob_start();
 }
 
-require_once '../shared/includes/db.php';
-
 // 1. Check Authentication
 if (!isset($_SESSION['user_id'])) {
     if ($isAjax) {
@@ -23,10 +26,24 @@ if (!isset($_SESSION['user_id'])) {
         header('Content-Type: application/json; charset=utf-8');
         echo json_encode([
             'status'   => 'unauthenticated',
-            'redirect' => 'login.php'
+            'redirect' => '/MyFKLabCombine/module1/login.php'
         ]);
     } else {
-        header('Location: login.php');
+        header('Location: /MyFKLabCombine/module1/login.php');
+    }
+    exit;
+}
+
+if (($_SESSION['role_name'] ?? '') !== 'Student') {
+    if ($isAjax) {
+        if (ob_get_length()) ob_clean();
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode([
+            'status'   => 'forbidden',
+            'redirect' => '/MyFKLabCombine/module1/dashboard_student.php'
+        ]);
+    } else {
+        requireRole(['Student']);
     }
     exit;
 }
@@ -92,20 +109,9 @@ try {
         if ($isAjax) {
             if (ob_get_length()) ob_clean();
             header('Content-Type: application/json; charset=utf-8');
-            echo json_encode(['status' => 'unauthenticated', 'redirect' => 'login.php']);
+            echo json_encode(['status' => 'unauthenticated', 'redirect' => '/MyFKLabCombine/module1/login.php']);
         } else {
-            header('Location: login.php');
-        }
-        exit;
-    }
-
-    if ($student['role_name'] !== 'Student') {
-        if ($isAjax) {
-            if (ob_get_length()) ob_clean();
-            header('Content-Type: application/json; charset=utf-8');
-            echo json_encode(['status' => 'forbidden', 'redirect' => 'dashboard.php']);
-        } else {
-            header('Location: dashboard.php');
+            header('Location: /MyFKLabCombine/module1/login.php');
         }
         exit;
     }
@@ -155,7 +161,7 @@ try {
                 exit;
             }
 
-            // One level up from Module1/ -> MyFKLab/
+            // One level up from module1/ -> MyFKLabCombine/
             $projectRoot = dirname(__DIR__);
             $uploadDir   = $projectRoot . '/uploads/student_docs/';
             if (!is_dir($uploadDir)) {
@@ -173,7 +179,7 @@ try {
                 exit;
             }
 
-            // Check if student already uploaded this document type -> replace old file & reset status to Pending
+            // Replace old file & reset status to Pending if this document type already exists
             $check = $pdo->prepare("SELECT document_id, file_path FROM student_document WHERE user_id = ? AND document_type = ? LIMIT 1");
             $check->execute([$userId, $docType]);
             $existing = $check->fetch(PDO::FETCH_ASSOC);
@@ -229,135 +235,18 @@ try {
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/layout.css">
-    <link rel="stylesheet" href="css/student_documents.css?v=2">
+    <link rel="stylesheet" href="../shared/css/layout.css">
+    <link rel="stylesheet" href="css/student_documents.css?v=3">
 </head>
 <body>
     <div class="app-layout">
-        <!-- Left Sticky Sidebar -->
-        <aside class="sidebar">
-            <div class="sidebar-brand">
-                <img src="../shared/assets/umpsa-logo.png" alt="UMPSA Logo" class="brand-logo-img">
-                <div>
-                    <span class="brand-title">MyFKLab</span>
-                    <span class="brand-sub">Faculty of Computing</span>
-                </div>
-            </div>
-            <div class="brand-gold-bar"></div>
-
-            <nav class="sidebar-nav">
-                <div class="nav-group-label">Overview</div>
-                <a href="student_dashboard.php" class="nav-item">
-                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <rect x="3" y="3" width="7" height="7" rx="1"></rect>
-                        <rect x="14" y="3" width="7" height="7" rx="1"></rect>
-                        <rect x="14" y="14" width="7" height="7" rx="1"></rect>
-                        <rect x="3" y="14" width="7" height="7" rx="1"></rect>
-                    </svg>
-                    <span>Dashboard</span>
-                </a>
-
-                <div class="nav-group-label">Verification</div>
-                <a href="student_documents.php" class="nav-item active">
-                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                        <polyline points="14 2 14 8 20 8"></polyline>
-                        <line x1="16" y1="13" x2="8" y2="13"></line>
-                        <line x1="16" y1="17" x2="8" y2="17"></line>
-                    </svg>
-                    <span>Verification docs</span>
-                </a>
-
-                <div class="nav-group-label">Lab booking</div>
-                <a href="../Module2/book_lab.php" class="nav-item">
-                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <rect x="4" y="2" width="16" height="20" rx="2"></rect>
-                        <path d="M9 22v-4h6v4"></path>
-                    </svg>
-                    <span>Book a lab</span>
-                </a>
-                <a href="../Module2/my_bookings.php" class="nav-item">
-                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <rect x="3" y="4" width="18" height="18" rx="2"></rect>
-                        <line x1="16" y1="2" x2="16" y2="6"></line>
-                        <line x1="8" y1="2" x2="8" y2="6"></line>
-                        <line x1="3" y1="10" x2="21" y2="10"></line>
-                    </svg>
-                    <span>My bookings</span>
-                </a>
-
-                <div class="nav-group-label">Equipment loans</div>
-                <a href="../Module3/borrow_equipment.php" class="nav-item">
-                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
-                        <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
-                        <line x1="12" y1="22.08" x2="12" y2="12"></line>
-                    </svg>
-                    <span>Borrow equipment</span>
-                </a>
-                <a href="../Module3/my_borrowing.php" class="nav-item">
-                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                        <polyline points="14 2 14 8 20 8"></polyline>
-                    </svg>
-                    <span>My borrowing</span>
-                </a>
-                <a href="../Module3/borrowing_summary.php" class="nav-item">
-                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <line x1="18" y1="20" x2="18" y2="10"></line>
-                        <line x1="12" y1="20" x2="12" y2="4"></line>
-                        <line x1="6" y1="20" x2="6" y2="14"></line>
-                    </svg>
-                    <span>Borrowing summary</span>
-                </a>
-
-                <div class="nav-group-label">Penalties</div>
-                <a href="../ManagePenalty/penaltymy.html" class="nav-item">
-                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
-                        <line x1="12" y1="9" x2="12" y2="13"></line>
-                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
-                    </svg>
-                    <span>My penalties</span>
-                </a>
-            </nav>
-        </aside>
+        <!-- Centralized Role-Based Sidebar -->
+        <?php include '../shared/includes/sidebar.php'; ?>
 
         <!-- Main Content Wrapper -->
         <div class="main-wrapper">
-            <!-- Top Sticky Utility Header -->
-            <header class="topbar">
-                <span class="topbar-crumb">Verification documents</span>
-
-                <div class="user-menu-wrapper" id="userMenuWrapper">
-                    <div class="user-profile-box">
-                        <div class="user-text">
-                            <span class="user-name" id="topUserName"><?= htmlspecialchars($student['name'] ?? 'Loading...') ?></span>
-                            <span class="user-role-sub" id="topUserRole">Student</span>
-                        </div>
-                        <button type="button" class="user-avatar-btn" id="userAvatar" aria-haspopup="true" aria-expanded="false" title="Account menu">FK</button>
-                    </div>
-
-                    <div class="user-dropdown" id="userDropdown" role="menu">
-                        <a href="profile.php" class="dropdown-item" role="menuitem">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                                <circle cx="12" cy="7" r="4"></circle>
-                            </svg>
-                            <span>Manage profile</span>
-                        </a>
-                        <div class="dropdown-divider"></div>
-                        <button type="button" id="logoutBtn" class="dropdown-item danger" role="menuitem">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-                                <polyline points="16 17 21 12 16 7"></polyline>
-                                <line x1="21" y1="12" x2="9" y2="12"></line>
-                            </svg>
-                            <span>Log out</span>
-                        </button>
-                    </div>
-                </div>
-            </header>
+            <!-- Centralized Top Header -->
+            <?php include '../shared/includes/header.php'; ?>
 
             <!-- Workspace Content -->
             <main class="content-area">
@@ -366,7 +255,7 @@ try {
                     <div>
                         <span class="portal-eyebrow">STUDENT VERIFICATION</span>
                         <h1>Verification documents</h1>
-                        <p>Upload your UMPSA Student ID card and current semester course enrollment slip for account verification.</p>
+                        <p>Upload your UMPSA Student ID card and current semester course enrollment slip before requesting equipment borrowing.</p>
                     </div>
                     <div class="account-badge-box">
                         <span class="badge-caption">Account status</span>
@@ -479,6 +368,7 @@ try {
         </div>
     </div>
 
-    <script src="js/student_documents.js?v=2"></script>
+    <script src="../shared/js/layout.js"></script>
+    <script src="js/student_documents.js?v=3"></script>
 </body>
 </html>

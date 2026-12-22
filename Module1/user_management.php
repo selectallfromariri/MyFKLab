@@ -1,6 +1,11 @@
 <?php
-// Module1/user_management.php
-session_start();
+// module1/user_management.php
+require_once '../shared/includes/auth.php';
+require_once '../shared/includes/db.php';
+
+$pageTitle  = 'User Management';
+$pageCrumb  = 'User management';
+$activePage = 'users';
 
 $isAjax = (
     $_SERVER['REQUEST_METHOD'] === 'POST' ||
@@ -14,19 +19,31 @@ if ($isAjax) {
     ob_start();
 }
 
-require_once '../shared/includes/db.php';
-
-// 1. Check Authentication
+// Strict role guard: only System Administrators may access this page
 if (!isset($_SESSION['user_id'])) {
     if ($isAjax) {
         if (ob_get_length()) ob_clean();
         header('Content-Type: application/json; charset=utf-8');
         echo json_encode([
             'status'   => 'unauthenticated',
-            'redirect' => 'login.php'
+            'redirect' => '/MyFKLabCombine/module1/login.php'
         ]);
     } else {
-        header('Location: login.php');
+        header('Location: /MyFKLabCombine/module1/login.php');
+    }
+    exit;
+}
+
+if (($_SESSION['role_name'] ?? '') !== 'System Administrator') {
+    if ($isAjax) {
+        if (ob_get_length()) ob_clean();
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode([
+            'status'   => 'forbidden',
+            'redirect' => '/MyFKLabCombine/module1/dashboard_student.php'
+        ]);
+    } else {
+        requireRole(['System Administrator']);
     }
     exit;
 }
@@ -86,42 +103,8 @@ function getAllUsers(PDO $pdo): array {
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
 
-// 2. Verify current user is System Administrator
+// Handle AJAX JSON Requests
 try {
-    $adminStmt = $pdo->prepare("
-        SELECT u.user_id, u.name, u.email, r.role_name
-        FROM users u
-        INNER JOIN role r ON u.role_id = r.role_id
-        WHERE u.user_id = ?
-        LIMIT 1
-    ");
-    $adminStmt->execute([$adminId]);
-    $admin = $adminStmt->fetch(PDO::FETCH_ASSOC);
-
-    if (!$admin) {
-        session_destroy();
-        if ($isAjax) {
-            if (ob_get_length()) ob_clean();
-            header('Content-Type: application/json; charset=utf-8');
-            echo json_encode(['status' => 'unauthenticated', 'redirect' => 'login.php']);
-        } else {
-            header('Location: login.php');
-        }
-        exit;
-    }
-
-    if ($admin['role_name'] !== 'System Administrator') {
-        if ($isAjax) {
-            if (ob_get_length()) ob_clean();
-            header('Content-Type: application/json; charset=utf-8');
-            echo json_encode(['status' => 'forbidden', 'redirect' => 'dashboard.php']);
-        } else {
-            header('Location: dashboard.php');
-        }
-        exit;
-    }
-
-    // 3. Handle AJAX JSON Requests
     if ($isAjax) {
         if (ob_get_length()) ob_clean();
         header('Content-Type: application/json; charset=utf-8');
@@ -134,7 +117,6 @@ try {
 
             echo json_encode([
                 'status'       => 'success',
-                'admin'        => $admin,
                 'users'        => getAllUsers($pdo),
                 'roles'        => $roles,
                 'programs'     => $programs,
@@ -152,9 +134,7 @@ try {
 
             $action = $input['action'] ?? '';
 
-            // ---------------------------------------------------------
-            // 1. APPROVE / REJECT STUDENT ACCOUNT REGISTRATION ONLY
-            // ---------------------------------------------------------
+            // 1. Approve / Reject student account registration
             if ($action === 'verify_registration') {
                 $targetId = (int)($input['user_id'] ?? 0);
                 $decision = $input['decision'] ?? '';
@@ -179,9 +159,7 @@ try {
                 exit;
             }
 
-            // ---------------------------------------------------------
-            // 2. CREATE FK STAFF / ADMIN ACCOUNT
-            // ---------------------------------------------------------
+            // 2. Create FK Staff / Admin account
             if ($action === 'create_staff') {
                 $name     = trim($input['name'] ?? '');
                 $email    = trim($input['email'] ?? '');
@@ -216,9 +194,7 @@ try {
                 exit;
             }
 
-            // ---------------------------------------------------------
-            // 3. UPDATE USER DETAILS (ADMIN CRUD)
-            // ---------------------------------------------------------
+            // 3. Update user details (Admin CRUD)
             if ($action === 'update_user') {
                 $targetId = (int)($input['user_id'] ?? 0);
                 $name     = trim($input['name'] ?? '');
@@ -247,7 +223,6 @@ try {
                 ");
                 $upd->execute([$name, $email, $phone !== '' ? $phone : null, $roleId, $status, $targetId]);
 
-                // Update student_profile if present
                 $chkStu = $pdo->prepare("SELECT user_id FROM student_profile WHERE user_id = ? LIMIT 1");
                 $chkStu->execute([$targetId]);
                 if ($chkStu->fetch()) {
@@ -272,9 +247,7 @@ try {
                 exit;
             }
 
-            // ---------------------------------------------------------
-            // 4. DELETE USER ACCOUNT
-            // ---------------------------------------------------------
+            // 4. Delete user account
             if ($action === 'delete_user') {
                 $targetId = (int)($input['user_id'] ?? 0);
                 if ($targetId <= 0 || $targetId === $adminId) {
@@ -325,99 +298,18 @@ try {
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/layout.css?v=2">
-    <link rel="stylesheet" href="css/user_management.css?v=3">
+    <link rel="stylesheet" href="../shared/css/layout.css">
+    <link rel="stylesheet" href="css/user_management.css?v=6">
 </head>
 <body>
     <div class="app-layout">
-        <!-- Left Sticky Sidebar -->
-        <aside class="sidebar">
-            <div class="sidebar-brand">
-                <img src="../shared/assets/umpsa-logo.png" alt="UMPSA Logo" class="brand-logo-img">
-                <div>
-                    <span class="brand-title">MyFKLab</span>
-                    <span class="brand-sub">Faculty of Computing</span>
-                </div>
-            </div>
-            <div class="brand-gold-bar"></div>
-
-            <nav class="sidebar-nav">
-                <div class="nav-group-label">Overview</div>
-                <a href="dashboard.php" class="nav-item">
-                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <rect x="3" y="3" width="7" height="7" rx="1"></rect>
-                        <rect x="14" y="3" width="7" height="7" rx="1"></rect>
-                        <rect x="14" y="14" width="7" height="7" rx="1"></rect>
-                        <rect x="3" y="14" width="7" height="7" rx="1"></rect>
-                    </svg>
-                    <span>Dashboard</span>
-                </a>
-
-                <div class="nav-group-label">Administration</div>
-                <a href="user_management.php" class="nav-item active">
-                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                        <circle cx="9" cy="7" r="4"></circle>
-                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                    </svg>
-                    <span>Users</span>
-                    <span class="nav-badge" id="sidebarPendingBadge" style="display:none;">0</span>
-                </a>
-                <a href="document_verification.php" class="nav-item">
-                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                        <polyline points="14 2 14 8 20 8"></polyline>
-                        <path d="M9 15l2 2 4-4"></path>
-                    </svg>
-                    <span>Document verification</span>
-                    <span class="nav-badge" id="sidebarPendingDocsBadge" style="display:none;">0</span>
-                </a>
-                <a href="equipment.php" class="nav-item">
-                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
-                        <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
-                        <line x1="12" y1="22.08" x2="12" y2="12"></line>
-                    </svg>
-                    <span>Equipment</span>
-                </a>
-            </nav>
-        </aside>
+        <!-- Centralized Role-Based Sidebar -->
+        <?php include '../shared/includes/sidebar.php'; ?>
 
         <!-- Main Content Area -->
         <div class="main-wrapper">
-            <header class="topbar">
-                <span class="topbar-crumb">User management</span>
-
-                <div class="user-menu-wrapper" id="userMenuWrapper">
-                    <div class="user-profile-box">
-                        <div class="user-text">
-                            <span class="user-name" id="topUserName"><?= htmlspecialchars($admin['name'] ?? 'Loading...') ?></span>
-                            <span class="user-role-sub" id="topUserRole"><?= htmlspecialchars($admin['role_name'] ?? 'System Administrator') ?></span>
-                        </div>
-                        <button type="button" class="user-avatar-btn" id="userAvatar" aria-haspopup="true" aria-expanded="false" title="Account menu">FK</button>
-                    </div>
-
-                    <div class="user-dropdown" id="userDropdown" role="menu">
-                        <a href="profile.php" class="dropdown-item" role="menuitem">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                                <circle cx="12" cy="7" r="4"></circle>
-                            </svg>
-                            <span>Manage profile</span>
-                        </a>
-                        <div class="dropdown-divider"></div>
-                        <button type="button" id="logoutBtn" class="dropdown-item danger" role="menuitem">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-                                <polyline points="16 17 21 12 16 7"></polyline>
-                                <line x1="21" y1="12" x2="9" y2="12"></line>
-                            </svg>
-                            <span>Log out</span>
-                        </button>
-                    </div>
-                </div>
-            </header>
+            <!-- Centralized Top Header -->
+            <?php include '../shared/includes/header.php'; ?>
 
             <main class="content-area">
                 <!-- Page Header -->
@@ -475,7 +367,7 @@ try {
                                 <option value="System Administrator">System Administrator</option>
                                 <option value="Lab Administrator">Lab Administrator</option>
                             </select>
-                            <input type="text" id="searchInput" class="search-input" placeholder="Search name, email, or matric no...">
+                            <input type="text" id="searchInput" class="search-input" placeholder="Search name, email, matric, or phone...">
                         </div>
                     </div>
 
@@ -486,13 +378,14 @@ try {
                                     <th>User</th>
                                     <th>Role</th>
                                     <th>Matric / ID</th>
-                                    <th>Program / Contact</th>
+                                    <th>Program</th>
+                                    <th>Contact</th>
                                     <th>Account status</th>
                                     <th>Actions</th>
                                 </tr>
                             </thead>
                             <tbody id="usersTableBody">
-                                <tr><td colspan="6" class="empty-cell">Loading user records...</td></tr>
+                                <tr><td colspan="7" class="empty-cell">Loading user records...</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -500,15 +393,13 @@ try {
             </main>
         </div>
 
-        <!-- =========================================================
-             MODAL 1: REVIEW STUDENT REGISTRATION DETAILS
-             ========================================================= -->
+        <!-- MODAL 1: REVIEW STUDENT REGISTRATION DETAILS -->
         <div class="modal-backdrop" id="reviewModal" aria-hidden="true">
             <div class="modal-card modal-lg" role="dialog" aria-labelledby="reviewModalTitle">
                 <div class="modal-header">
                     <div>
-                        <h3 id="reviewModalTitle">Review student registration</h3>
-                        <p class="modal-sub">Verify student profile registration details before approving or rejecting their account.</p>
+                        <h3 id="reviewModalTitle">Student registration details</h3>
+                        <p class="modal-sub" id="reviewModalSub">Inspect student profile registration information.</p>
                     </div>
                     <button type="button" class="btn-icon-close" data-close-modal="reviewModal">&times;</button>
                 </div>
@@ -518,6 +409,7 @@ try {
                 <div class="modal-actions space-between">
                     <a href="document_verification.php" id="viewStudentDocsLink" class="btn-secondary" style="text-decoration:none;">Inspect documents &rarr;</a>
                     <div class="action-btn-group">
+                        <button type="button" class="btn-secondary" data-close-modal="reviewModal">Close</button>
                         <button type="button" class="btn-danger-outline" id="btnRejectStudent">Reject registration</button>
                         <button type="button" class="btn-teal" id="btnApproveStudent">Approve registration</button>
                     </div>
@@ -525,9 +417,7 @@ try {
             </div>
         </div>
 
-        <!-- =========================================================
-             MODAL 2: CREATE STAFF / ADMIN ACCOUNT
-             ========================================================= -->
+        <!-- MODAL 2: CREATE STAFF / ADMIN ACCOUNT -->
         <div class="modal-backdrop" id="createStaffModal" aria-hidden="true">
             <div class="modal-card" role="dialog" aria-labelledby="createStaffTitle">
                 <div class="modal-header">
@@ -572,9 +462,7 @@ try {
             </div>
         </div>
 
-        <!-- =========================================================
-             MODAL 3: EDIT USER PROFILE (ADMIN CRUD)
-             ========================================================= -->
+        <!-- MODAL 3: EDIT USER DETAILS -->
         <div class="modal-backdrop" id="editUserModal" aria-hidden="true">
             <div class="modal-card" role="dialog" aria-labelledby="editUserTitle">
                 <div class="modal-header">
@@ -638,6 +526,7 @@ try {
         </div>
     </div>
 
-    <script src="js/user_management.js?v=3"></script>
+    <script src="../shared/js/layout.js"></script>
+    <script src="js/user_management.js?v=6"></script>
 </body>
 </html>

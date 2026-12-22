@@ -1,71 +1,51 @@
-// Module1/js/equipment.js
+// module1/js/equipment.js
 document.addEventListener('DOMContentLoaded', () => {
-    const userAvatarEl = document.getElementById('userAvatar');
-    const userDropdown = document.getElementById('userDropdown');
-    const logoutBtn    = document.getElementById('logoutBtn');
-    const alertBanner  = document.getElementById('alertBanner');
-    const eqTbody      = document.getElementById('equipmentTableBody');
-    const searchInput  = document.getElementById('searchInput');
-    const catFilter    = document.getElementById('categoryFilterSelect');
+    const alertBanner = document.getElementById('alertBanner');
+    const eqTbody     = document.getElementById('equipmentTableBody');
+    const searchInput = document.getElementById('searchInput');
+    const catFilter   = document.getElementById('categoryFilterSelect');
 
     let allEquipment  = [];
     let allCategories = [];
     let allLocations  = [];
     let allStaff      = [];
-    let currentUser   = null;
+    let canApprove    = false;
     let regFilter     = 'All';
 
-    // Global Click Handler (Dropdown & Modal Close)
+    // Handle URL query parameters (?action=register or ?tab=approvals)
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('tab') === 'approvals') {
+        regFilter = 'Pending';
+        document.querySelectorAll('.filter-tab').forEach(t => {
+            t.classList.toggle('active', t.dataset.filter === 'Pending');
+        });
+    }
+
+    // Modal close handlers
     document.addEventListener('click', (e) => {
-        const clickedAvatar = e.target.closest('#userAvatar');
-        if (clickedAvatar && userDropdown) {
-            e.stopPropagation();
-            const isOpen = userDropdown.classList.toggle('show');
-            clickedAvatar.setAttribute('aria-expanded', String(isOpen));
-            return;
-        }
-
-        if (userDropdown && !userDropdown.contains(e.target)) {
-            userDropdown.classList.remove('show');
-            if (userAvatarEl) userAvatarEl.setAttribute('aria-expanded', 'false');
-        }
-
         const closeTarget = e.target.closest('[data-close-modal]');
         if (closeTarget) {
             const modal = document.getElementById(closeTarget.dataset.closeModal);
-            if (modal) modal.classList.remove('show');
+            if (modal) {
+                modal.classList.remove('show');
+                modal.setAttribute('aria-hidden', 'true');
+            }
         }
 
         if (e.target.classList.contains('modal-backdrop')) {
             e.target.classList.remove('show');
+            e.target.setAttribute('aria-hidden', 'true');
         }
     });
-
-    if (logoutBtn) {
-        logoutBtn.addEventListener('click', () => {
-            if (!confirm('Are you sure you want to log out of MyFKLab?')) return;
-            fetch('logout.php', {
-                method: 'POST',
-                headers: { 'X-Requested-With': 'XMLHttpRequest' }
-            })
-                .then(res => res.json())
-                .then(data => { window.location.href = data.redirect || 'login.php'; })
-                .catch(() => { window.location.href = 'logout.php'; });
-        });
-    }
 
     function showAlert(message, type = 'success') {
         alertBanner.textContent = message;
         alertBanner.className = `alert-banner ${type}`;
         window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function getInitials(fullName) {
-        if (!fullName) return 'FK';
-        const cleaned = fullName.replace(/\(.*?\)/g, '').trim();
-        const parts = cleaned.split(/\s+/);
-        if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
-        return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+        setTimeout(() => {
+            alertBanner.className = 'alert-banner';
+            alertBanner.textContent = '';
+        }, 4500);
     }
 
     function escapeHtml(str) {
@@ -74,33 +54,29 @@ document.addEventListener('DOMContentLoaded', () => {
             .replace(/&/g, '&amp;')
             .replace(/</g, '&lt;')
             .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;');
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
     }
 
     function getStatusClass(status) {
         const s = (status || '').toLowerCase();
         if (s === 'approved' || s === 'available') return 'approved';
-        if (s === 'rejected' || s === 'damaged') return 'rejected';
+        if (s === 'rejected' || s === 'damaged' || s === 'unavailable') return 'rejected';
         return 'pending';
     }
 
     function updateStats() {
-        const total     = allEquipment.length;
-        const pending   = allEquipment.filter(e => e.registration_status === 'Pending').length;
-        const approved  = allEquipment.filter(e => e.registration_status === 'Approved').length;
-        const available = allEquipment.filter(e => e.registration_status === 'Approved' && e.availability_status === 'Available').length;
+        const pending = allEquipment.filter(e => e.registration_status === 'Pending').length;
 
-        document.getElementById('statTotalEq').textContent     = total;
-        document.getElementById('statPendingEq').textContent   = pending;
-        document.getElementById('statApprovedEq').textContent  = approved;
-        document.getElementById('statAvailableEq').textContent = available;
-
-        const badge = document.getElementById('sidebarPendingEqBadge');
-        if (pending > 0) {
-            badge.textContent = pending;
-            badge.style.display = 'inline-flex';
-        } else {
-            badge.style.display = 'none';
+        // Update Lab Administrator sidebar badge if present
+        const badge = document.getElementById('sidebarPendingEquipBadge');
+        if (badge) {
+            if (pending > 0) {
+                badge.textContent = pending;
+                badge.style.display = 'inline-flex';
+            } else {
+                badge.style.display = 'none';
+            }
         }
     }
 
@@ -148,16 +124,15 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        const isTechStaff = currentUser && (currentUser.role_name === 'Lab Technical Staff' || currentUser.role_name === 'System Administrator');
-
         eqTbody.innerHTML = filtered.map(eq => {
             const isApproved = eq.registration_status === 'Approved' && eq.qr_code;
             const qrCell = isApproved
                 ? `<button type="button" class="btn-xs btn-xs-teal" data-action="view-qr" data-id="${eq.equipment_id}">${escapeHtml(eq.qr_code)}</button>`
                 : `<span class="cell-secondary">Generated on approval</span>`;
 
-            const approveBtn = (isTechStaff && eq.registration_status === 'Pending')
-                ? `<button type="button" class="btn-xs btn-xs-gold" data-action="approve" data-id="${eq.equipment_id}">Approve &amp; QR</button>`
+            const approvalBtns = (canApprove && eq.registration_status === 'Pending')
+                ? `<button type="button" class="btn-xs btn-xs-gold" data-action="approve" data-id="${eq.equipment_id}">Approve &amp; QR</button>
+                   <button type="button" class="btn-xs btn-xs-red" data-action="reject" data-id="${eq.equipment_id}">Reject</button>`
                 : '';
 
             return `
@@ -176,7 +151,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <td>${qrCell}</td>
                     <td>
                         <div class="table-actions">
-                            ${approveBtn}
+                            ${approvalBtns}
                             <button type="button" class="btn-xs btn-xs-teal" data-action="edit" data-id="${eq.equipment_id}">Edit</button>
                             <button type="button" class="btn-xs btn-xs-red" data-action="delete" data-id="${eq.equipment_id}">Delete</button>
                         </div>
@@ -192,38 +167,32 @@ document.addEventListener('DOMContentLoaded', () => {
         })
             .then(res => res.json())
             .then(data => {
-                if (data.status === 'unauthenticated') {
-                    window.location.href = data.redirect;
-                    return;
-                }
-                if (data.status === 'forbidden') {
-                    window.location.href = data.redirect || 'student_dashboard.php';
-                    return;
-                }
+                if (window.MyFKLabLayout && window.MyFKLabLayout.handleAuthRedirect(data)) return;
                 if (data.status !== 'success') {
                     showAlert(data.message || 'Unable to load equipment.', 'error');
                     return;
                 }
 
-                currentUser   = data.user;
+                canApprove    = Boolean(data.can_approve);
                 allEquipment  = data.equipment || [];
                 allCategories = data.categories || [];
                 allLocations  = data.locations || [];
                 allStaff      = data.staff || [];
 
-                document.getElementById('topUserName').textContent = currentUser.name;
-                document.getElementById('topUserRole').textContent = currentUser.role_name;
-                userAvatarEl.textContent = getInitials(currentUser.name);
-
-                // Hide Users sidebar link if logged-in user is not System Administrator
-                if (currentUser.role_name !== 'System Administrator') {
-                    const usersLink = document.getElementById('navUsersLink');
-                    if (usersLink) usersLink.style.display = 'none';
-                }
-
                 populateDropdowns();
                 updateStats();
                 renderEquipmentTable();
+
+                // Auto-open Register modal if navigated via ?action=register
+                if (urlParams.get('action') === 'register') {
+                    const regBtn = document.getElementById('openRegisterEqBtn');
+                    if (regBtn) {
+                        document.getElementById('registerEqForm').reset();
+                        const regModal = document.getElementById('registerEqModal');
+                        regModal.classList.add('show');
+                        regModal.setAttribute('aria-hidden', 'false');
+                    }
+                }
             })
             .catch(() => showAlert('Error connecting to server.', 'error'));
     }
@@ -241,17 +210,27 @@ document.addEventListener('DOMContentLoaded', () => {
     searchInput.addEventListener('input', renderEquipmentTable);
     catFilter.addEventListener('change', renderEquipmentTable);
 
-    // Open Modals
-    document.getElementById('openRegisterEqBtn').addEventListener('click', () => {
-        document.getElementById('registerEqForm').reset();
-        document.getElementById('registerEqModal').classList.add('show');
-    });
+    // Open Modals (guarded for roles where buttons are hidden)
+    const openRegisterEqBtn = document.getElementById('openRegisterEqBtn');
+    if (openRegisterEqBtn) {
+        openRegisterEqBtn.addEventListener('click', () => {
+            document.getElementById('registerEqForm').reset();
+            const modal = document.getElementById('registerEqModal');
+            modal.classList.add('show');
+            modal.setAttribute('aria-hidden', 'false');
+        });
+    }
 
-    document.getElementById('openQuickMetaBtn').addEventListener('click', () => {
-        document.getElementById('addCategoryForm').reset();
-        document.getElementById('addLocationForm').reset();
-        document.getElementById('quickMetaModal').classList.add('show');
-    });
+    const openQuickMetaBtn = document.getElementById('openQuickMetaBtn');
+    if (openQuickMetaBtn) {
+        openQuickMetaBtn.addEventListener('click', () => {
+            document.getElementById('addCategoryForm').reset();
+            document.getElementById('addLocationForm').reset();
+            const modal = document.getElementById('quickMetaModal');
+            modal.classList.add('show');
+            modal.setAttribute('aria-hidden', 'false');
+        });
+    }
 
     // Register Equipment Submit
     document.getElementById('registerEqForm').addEventListener('submit', (e) => {
@@ -280,8 +259,12 @@ document.addEventListener('DOMContentLoaded', () => {
             .then(data => {
                 btn.disabled = false;
                 btn.textContent = 'Register equipment';
+                if (window.MyFKLabLayout && window.MyFKLabLayout.handleAuthRedirect(data)) return;
+
                 if (data.status === 'success') {
-                    document.getElementById('registerEqModal').classList.remove('show');
+                    const modal = document.getElementById('registerEqModal');
+                    modal.classList.remove('show');
+                    modal.setAttribute('aria-hidden', 'true');
                     allEquipment = data.equipment || allEquipment;
                     updateStats();
                     renderEquipmentTable();
@@ -308,6 +291,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (btn.dataset.action === 'approve') {
             approveEquipment(eq);
+        } else if (btn.dataset.action === 'reject') {
+            rejectEquipment(eq);
         } else if (btn.dataset.action === 'view-qr') {
             openQrModal(eq);
         } else if (btn.dataset.action === 'edit') {
@@ -333,6 +318,8 @@ document.addEventListener('DOMContentLoaded', () => {
         })
             .then(res => res.json())
             .then(data => {
+                if (window.MyFKLabLayout && window.MyFKLabLayout.handleAuthRedirect(data)) return;
+
                 if (data.status === 'success') {
                     allEquipment = data.equipment || allEquipment;
                     updateStats();
@@ -347,8 +334,38 @@ document.addEventListener('DOMContentLoaded', () => {
             .catch(() => showAlert('Server error while approving equipment.', 'error'));
     }
 
+    function rejectEquipment(eq) {
+        if (!confirm(`Reject registration for "${eq.equipment_name}" (${eq.serial_number})?`)) return;
+
+        fetch('equipment.php', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify({
+                action: 'reject_equipment',
+                equipment_id: eq.equipment_id
+            })
+        })
+            .then(res => res.json())
+            .then(data => {
+                if (window.MyFKLabLayout && window.MyFKLabLayout.handleAuthRedirect(data)) return;
+
+                if (data.status === 'success') {
+                    allEquipment = data.equipment || allEquipment;
+                    updateStats();
+                    renderEquipmentTable();
+                    showAlert(data.message, 'success');
+                } else {
+                    showAlert(data.message || 'Rejection failed.', 'error');
+                }
+            })
+            .catch(() => showAlert('Server error while rejecting equipment.', 'error'));
+    }
+
     function openQrModal(eq) {
-        const container = document.getElementById('qrCanvasContainer');
+        const container = document.getElementById('qrCodeCanvas');
         container.innerHTML = '';
 
         const scanUrl = new URL(`equipment_view.php?code=${encodeURIComponent(eq.qr_code)}`, window.location.href).href;
@@ -362,15 +379,13 @@ document.addEventListener('DOMContentLoaded', () => {
             correctLevel: QRCode.CorrectLevel.H
         });
 
-        document.getElementById('qrCodeText').textContent      = eq.qr_code;
-        document.getElementById('qrEqNameDisplay').textContent = `${eq.equipment_name} (${eq.model || 'Standard'})`;
-        document.getElementById('qrEqMetaDisplay').textContent = `${eq.location_name} (${eq.room_number}) • SN: ${eq.serial_number}`;
-        document.getElementById('openScanPageLink').href       = scanUrl;
+        document.getElementById('qrCodeText').textContent = eq.qr_code;
+        document.getElementById('qrModalSub').textContent = `${eq.equipment_name} (${eq.model || 'Standard'}) • ${eq.location_name} (${eq.room_number}) • SN: ${eq.serial_number}`;
 
-        document.getElementById('qrModal').classList.add('show');
+        const modal = document.getElementById('qrModal');
+        modal.classList.add('show');
+        modal.setAttribute('aria-hidden', 'false');
     }
-
-    document.getElementById('printQrBtn').addEventListener('click', () => window.print());
 
     function openEditModal(eq) {
         document.getElementById('editEqId').value         = eq.equipment_id;
@@ -381,7 +396,10 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('editLocation').value     = eq.location_id;
         document.getElementById('editAvailability').value = eq.availability_status || 'Available';
         document.getElementById('editOwner').value        = eq.owner_id || '';
-        document.getElementById('editEqModal').classList.add('show');
+
+        const modal = document.getElementById('editEqModal');
+        modal.classList.add('show');
+        modal.setAttribute('aria-hidden', 'false');
     }
 
     document.getElementById('editEqForm').addEventListener('submit', (e) => {
@@ -412,8 +430,12 @@ document.addEventListener('DOMContentLoaded', () => {
             .then(data => {
                 btn.disabled = false;
                 btn.textContent = 'Save changes';
+                if (window.MyFKLabLayout && window.MyFKLabLayout.handleAuthRedirect(data)) return;
+
                 if (data.status === 'success') {
-                    document.getElementById('editEqModal').classList.remove('show');
+                    const modal = document.getElementById('editEqModal');
+                    modal.classList.remove('show');
+                    modal.setAttribute('aria-hidden', 'true');
                     allEquipment = data.equipment || allEquipment;
                     updateStats();
                     renderEquipmentTable();
@@ -445,6 +467,8 @@ document.addEventListener('DOMContentLoaded', () => {
         })
             .then(res => res.json())
             .then(data => {
+                if (window.MyFKLabLayout && window.MyFKLabLayout.handleAuthRedirect(data)) return;
+
                 if (data.status === 'success') {
                     allEquipment = data.equipment || allEquipment;
                     updateStats();
@@ -474,6 +498,8 @@ document.addEventListener('DOMContentLoaded', () => {
         })
             .then(res => res.json())
             .then(data => {
+                if (window.MyFKLabLayout && window.MyFKLabLayout.handleAuthRedirect(data)) return;
+
                 if (data.status === 'success') {
                     allCategories = data.categories || allCategories;
                     populateDropdowns();
@@ -482,7 +508,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 } else {
                     showAlert(data.message, 'error');
                 }
-            });
+            })
+            .catch(() => showAlert('Server error while adding category.', 'error'));
     });
 
     // Quick Add Lab Location
@@ -502,6 +529,8 @@ document.addEventListener('DOMContentLoaded', () => {
         })
             .then(res => res.json())
             .then(data => {
+                if (window.MyFKLabLayout && window.MyFKLabLayout.handleAuthRedirect(data)) return;
+
                 if (data.status === 'success') {
                     allLocations = data.locations || allLocations;
                     populateDropdowns();
@@ -510,7 +539,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 } else {
                     showAlert(data.message, 'error');
                 }
-            });
+            })
+            .catch(() => showAlert('Server error while adding location.', 'error'));
     });
 
     loadEquipmentData();

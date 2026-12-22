@@ -1,6 +1,11 @@
 <?php
-// Module1/document_verification.php
-session_start();
+// module1/document_verification.php
+require_once '../shared/includes/auth.php';
+require_once '../shared/includes/db.php';
+
+$pageTitle  = 'Document Verification';
+$pageCrumb  = 'Document verification';
+$activePage = 'verification';
 
 $isAjax = (
     $_SERVER['REQUEST_METHOD'] === 'POST' ||
@@ -14,24 +19,36 @@ if ($isAjax) {
     ob_start();
 }
 
-require_once '../shared/includes/db.php';
-
-// 1. Check Authentication
+// 1. Check Authentication & Role (Lab Technical Staff only)
 if (!isset($_SESSION['user_id'])) {
     if ($isAjax) {
         if (ob_get_length()) ob_clean();
         header('Content-Type: application/json; charset=utf-8');
         echo json_encode([
             'status'   => 'unauthenticated',
-            'redirect' => 'login.php'
+            'redirect' => '/MyFKLabCombine/module1/login.php'
         ]);
     } else {
-        header('Location: login.php');
+        header('Location: /MyFKLabCombine/module1/login.php');
     }
     exit;
 }
 
-$adminId = (int)$_SESSION['user_id'];
+if (($_SESSION['role_name'] ?? '') !== 'Lab Technical Staff') {
+    if ($isAjax) {
+        if (ob_get_length()) ob_clean();
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode([
+            'status'   => 'forbidden',
+            'redirect' => '/MyFKLabCombine/module1/dashboard_student.php'
+        ]);
+    } else {
+        requireRole(['Lab Technical Staff']);
+    }
+    exit;
+}
+
+$staffId = (int)$_SESSION['user_id'];
 
 if (!isset($pdo) || !($pdo instanceof PDO)) {
     $host = defined('DB_HOST') ? DB_HOST : ($servername ?? ($host ?? 'localhost'));
@@ -87,54 +104,16 @@ function getAllStudentDocuments(PDO $pdo): array {
     return $rows;
 }
 
-// 2. Verify current user is System Administrator
+// 2. Handle AJAX JSON Requests
 try {
-    $adminStmt = $pdo->prepare("
-        SELECT u.user_id, u.name, u.email, r.role_name
-        FROM users u
-        INNER JOIN role r ON u.role_id = r.role_id
-        WHERE u.user_id = ?
-        LIMIT 1
-    ");
-    $adminStmt->execute([$adminId]);
-    $admin = $adminStmt->fetch(PDO::FETCH_ASSOC);
-
-    if (!$admin) {
-        session_destroy();
-        if ($isAjax) {
-            if (ob_get_length()) ob_clean();
-            header('Content-Type: application/json; charset=utf-8');
-            echo json_encode(['status' => 'unauthenticated', 'redirect' => 'login.php']);
-        } else {
-            header('Location: login.php');
-        }
-        exit;
-    }
-
-    if ($admin['role_name'] !== 'System Administrator') {
-        if ($isAjax) {
-            if (ob_get_length()) ob_clean();
-            header('Content-Type: application/json; charset=utf-8');
-            echo json_encode(['status' => 'forbidden', 'redirect' => 'dashboard.php']);
-        } else {
-            header('Location: dashboard.php');
-        }
-        exit;
-    }
-
-    // 3. Handle AJAX JSON Requests
     if ($isAjax) {
         if (ob_get_length()) ob_clean();
         header('Content-Type: application/json; charset=utf-8');
 
         if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-            $pendingUsers = (int)$pdo->query("SELECT COUNT(*) FROM users WHERE status = 'Pending'")->fetchColumn();
-
             echo json_encode([
-                'status'        => 'success',
-                'admin'         => $admin,
-                'documents'     => getAllStudentDocuments($pdo),
-                'pending_users' => $pendingUsers
+                'status'    => 'success',
+                'documents' => getAllStudentDocuments($pdo)
             ]);
             exit;
         }
@@ -162,7 +141,7 @@ try {
                     SET review_status = ?, reviewed_by = ?, reviewed_at = NOW()
                     WHERE document_id = ?
                 ");
-                $upd->execute([$decision, $adminId, $docId]);
+                $upd->execute([$decision, $staffId, $docId]);
 
                 echo json_encode([
                     'status'    => 'success',
@@ -198,99 +177,18 @@ try {
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/layout.css">
-    <link rel="stylesheet" href="css/user_management.css?v=3">
+    <link rel="stylesheet" href="../shared/css/layout.css">
+    <link rel="stylesheet" href="css/user_management.css?v=6">
 </head>
 <body>
     <div class="app-layout">
-        <!-- Left Sticky Sidebar -->
-        <aside class="sidebar">
-            <div class="sidebar-brand">
-                <img src="../shared/assets/umpsa-logo.png" alt="UMPSA Logo" class="brand-logo-img">
-                <div>
-                    <span class="brand-title">MyFKLab</span>
-                    <span class="brand-sub">Faculty of Computing</span>
-                </div>
-            </div>
-            <div class="brand-gold-bar"></div>
-
-            <nav class="sidebar-nav">
-                <div class="nav-group-label">Overview</div>
-                <a href="dashboard.php" class="nav-item">
-                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <rect x="3" y="3" width="7" height="7" rx="1"></rect>
-                        <rect x="14" y="3" width="7" height="7" rx="1"></rect>
-                        <rect x="14" y="14" width="7" height="7" rx="1"></rect>
-                        <rect x="3" y="14" width="7" height="7" rx="1"></rect>
-                    </svg>
-                    <span>Dashboard</span>
-                </a>
-
-                <div class="nav-group-label">Administration</div>
-                <a href="user_management.php" class="nav-item">
-                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                        <circle cx="9" cy="7" r="4"></circle>
-                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                    </svg>
-                    <span>Users</span>
-                    <span class="nav-badge" id="sidebarPendingUsersBadge" style="display:none;">0</span>
-                </a>
-                <a href="document_verification.php" class="nav-item active">
-                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                        <polyline points="14 2 14 8 20 8"></polyline>
-                        <path d="M9 15l2 2 4-4"></path>
-                    </svg>
-                    <span>Document verification</span>
-                    <span class="nav-badge" id="sidebarPendingDocsBadge" style="display:none;">0</span>
-                </a>
-                <a href="equipment.php" class="nav-item">
-                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
-                        <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
-                        <line x1="12" y1="22.08" x2="12" y2="12"></line>
-                    </svg>
-                    <span>Equipment</span>
-                </a>
-            </nav>
-        </aside>
+        <!-- Centralized Role-Based Sidebar -->
+        <?php include '../shared/includes/sidebar.php'; ?>
 
         <!-- Main Content Area -->
         <div class="main-wrapper">
-            <header class="topbar">
-                <span class="topbar-crumb">Student document verification</span>
-
-                <div class="user-menu-wrapper" id="userMenuWrapper">
-                    <div class="user-profile-box">
-                        <div class="user-text">
-                            <span class="user-name" id="topUserName"><?= htmlspecialchars($admin['name'] ?? 'Loading...') ?></span>
-                            <span class="user-role-sub" id="topUserRole"><?= htmlspecialchars($admin['role_name'] ?? 'System Administrator') ?></span>
-                        </div>
-                        <button type="button" class="user-avatar-btn" id="userAvatar" aria-haspopup="true" aria-expanded="false" title="Account menu">FK</button>
-                    </div>
-
-                    <div class="user-dropdown" id="userDropdown" role="menu">
-                        <a href="profile.php" class="dropdown-item" role="menuitem">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                                <circle cx="12" cy="7" r="4"></circle>
-                            </svg>
-                            <span>Manage profile</span>
-                        </a>
-                        <div class="dropdown-divider"></div>
-                        <button type="button" id="logoutBtn" class="dropdown-item danger" role="menuitem">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-                                <polyline points="16 17 21 12 16 7"></polyline>
-                                <line x1="21" y1="12" x2="9" y2="12"></line>
-                            </svg>
-                            <span>Log out</span>
-                        </button>
-                    </div>
-                </div>
-            </header>
+            <!-- Centralized Top Header -->
+            <?php include '../shared/includes/header.php'; ?>
 
             <main class="content-area">
                 <!-- Page Header -->
@@ -298,9 +196,8 @@ try {
                     <div>
                         <span class="portal-eyebrow">STUDENT VERIFICATION</span>
                         <h1>Document verification</h1>
-                        <p>Inspect uploaded UMPSA Student ID cards and Course Enrollment slips, and approve or reject each document.</p>
+                        <p>Inspect uploaded UMPSA Student ID cards and Course Enrollment slips before approving equipment borrowing eligibility.</p>
                     </div>
-                    <a href="user_management.php" class="btn-secondary" style="text-decoration:none;">Manage registrations &rarr;</a>
                 </div>
 
                 <!-- Feedback Banner -->
@@ -372,9 +269,7 @@ try {
             </main>
         </div>
 
-        <!-- =========================================================
-             MODAL: INSPECT & VERIFY DOCUMENT
-             ========================================================= -->
+        <!-- MODAL: INSPECT & VERIFY DOCUMENT -->
         <div class="modal-backdrop" id="docReviewModal" aria-hidden="true">
             <div class="modal-card modal-lg" role="dialog" aria-labelledby="docReviewTitle">
                 <div class="modal-header">
@@ -398,6 +293,7 @@ try {
         </div>
     </div>
 
-    <script src="js/document_verification.js?v=1"></script>
+    <script src="../shared/js/layout.js"></script>
+    <script src="js/document_verification.js?v=2"></script>
 </body>
 </html>

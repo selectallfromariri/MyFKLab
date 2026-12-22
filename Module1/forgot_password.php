@@ -1,5 +1,5 @@
 <?php
-// Module1/forgot_password.php
+// module1/forgot_password.php
 require_once '../shared/includes/db.php';
 
 // Handle POST: Account verification or password update (JSON API for forgot_password.js)
@@ -7,10 +7,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     header('Content-Type: application/json; charset=utf-8');
     $action = $_POST['action'] ?? '';
 
-    // Step 1: Verify Email + Role Group exists in users table
+    // Step 1: Verify Email + Selected Role exists in users table
     if ($action === 'verify') {
         $email      = trim($_POST['email'] ?? '');
-        $role_group = trim($_POST['role_group'] ?? 'general');
+        $role_group = trim($_POST['role_group'] ?? '');
 
         if (empty($email)) {
             echo json_encode([
@@ -20,21 +20,43 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             exit();
         }
 
-        try {
-            if ($role_group === 'admin') {
-                $roleFilter = "r.role_name IN ('System Administrator', 'Lab Administrator')";
-            } else {
-                $roleFilter = "r.role_name IN ('Student', 'Lab Technical Staff')";
-            }
+        if (empty($role_group)) {
+            echo json_encode([
+                'status'  => 'error',
+                'message' => 'Please select your role.'
+            ]);
+            exit();
+        }
 
+        $roleMap = [
+            'student'   => 'Student',
+            'lab_tech'  => 'Lab Technical Staff',
+            'lab_admin' => 'Lab Administrator',
+            'sys_admin' => 'System Administrator',
+        ];
+
+        $selectedRole = $roleMap[$role_group] ?? null;
+
+        if (!$selectedRole) {
+            echo json_encode([
+                'status'  => 'error',
+                'message' => 'Invalid role selected.'
+            ]);
+            exit();
+        }
+
+        try {
             $sql = "SELECT u.user_id, u.name, u.status 
                     FROM users u
                     INNER JOIN role r ON u.role_id = r.role_id
-                    WHERE u.email = :email AND $roleFilter
+                    WHERE u.email = :email AND r.role_name = :role_name
                     LIMIT 1";
 
             $stmt = $pdo->prepare($sql);
-            $stmt->execute([':email' => $email]);
+            $stmt->execute([
+                ':email'     => $email,
+                ':role_name' => $selectedRole
+            ]);
             $user = $stmt->fetch();
 
             if (!$user) {
@@ -220,31 +242,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <div class="signin-header">
                     <span class="welcome-tag" id="stepTag">Account recovery</span>
                     <h2>Reset your password</h2>
-                    <p id="stepSubtitle">Select your account type and enter your registered university email.</p>
-                </div>
-
-                <!-- Segmented Role Category Switcher (Visible in Step 1) -->
-                <div class="role-tabs" id="roleTabs" role="tablist" aria-label="Account Type">
-                    <button type="button" class="role-tab active" data-group="general" role="tab" aria-selected="true">
-                        Student / Staff
-                    </button>
-                    <button type="button" class="role-tab" data-group="admin" role="tab" aria-selected="false">
-                        Administrator
-                    </button>
+                    <p id="stepSubtitle">Enter your registered university email and select your role.</p>
                 </div>
 
                 <!-- Dynamic Error / Success Alert Boxes -->
                 <div class="alert-error" id="errorAlert" style="display: none;"></div>
                 <div class="alert-success" id="successAlert" style="display: none;"></div>
 
-                <!-- STEP 1: Verify Email & Role Group -->
+                <!-- STEP 1: Verify Email & Role -->
                 <form id="verifyForm" novalidate>
-                    <input type="hidden" name="role_group" id="role_group" value="general">
-
                     <div class="form-group">
                         <label for="email">University email</label>
                         <input type="email" name="email" id="email" 
                                placeholder="name@umpsa.edu.my" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="role_group">Account role</label>
+                        <div class="select-wrapper">
+                            <select name="role_group" id="role_group" required>
+                                <option value="" disabled selected>Select a role</option>
+                                <option value="student">Student / Staff</option>
+                                <option value="lab_tech">Lab Technical Staff</option>
+                                <option value="lab_admin">Lab Administrator</option>
+                                <option value="sys_admin">System Administrator</option>
+                            </select>
+                        </div>
                     </div>
 
                     <button type="submit" class="btn-login" id="verifyBtn">

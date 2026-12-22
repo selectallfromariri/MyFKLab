@@ -1,4 +1,4 @@
-/* assets/css/style.css */
+/* module1/css/style.css */
 * {
     box-sizing: border-box;
     margin: 0;
@@ -251,6 +251,11 @@ body, html {
     margin-bottom: 16px;
 }
 
+.role-tabs-4 {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 4px;
+}
+
 .role-tab {
     height: 38px;
     border: none;
@@ -261,6 +266,11 @@ body, html {
     color: #6b7280;
     cursor: pointer;
     transition: all 0.2s ease;
+}
+
+.role-tabs-4 .role-tab {
+    font-size: 0.8rem;
+    padding: 0 8px;
 }
 
 .role-tab.active {

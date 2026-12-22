@@ -1,8 +1,6 @@
-// Module1/js/forgot_password.js
+// module1/js/forgot_password.js
 document.addEventListener('DOMContentLoaded', () => {
-    const roleGroupInput = document.getElementById('role_group');
-    const roleTabs       = document.querySelectorAll('.role-tab');
-    const roleTabsBox    = document.getElementById('roleTabs');
+    const roleSelect     = document.getElementById('role_group');
     const stepTag        = document.getElementById('stepTag');
     const verifyForm     = document.getElementById('verifyForm');
     const resetForm      = document.getElementById('resetForm');
@@ -30,19 +28,14 @@ document.addEventListener('DOMContentLoaded', () => {
         successAlert.style.display = 'none';
     };
 
-    // 1. Segmented role tab switcher
-    roleTabs.forEach(tab => {
-        tab.addEventListener('click', () => {
-            roleTabs.forEach(t => {
-                t.classList.remove('active');
-                t.setAttribute('aria-selected', 'false');
-            });
-            tab.classList.add('active');
-            tab.setAttribute('aria-selected', 'true');
-
-            roleGroupInput.value = tab.dataset.group;
-            clearAlerts();
-        });
+    // 1. Gray placeholder color for unselected role dropdown + clear alerts on change
+    const updateRoleColor = () => {
+        roleSelect.style.color = roleSelect.value === '' ? '#9ca3af' : '#111827';
+    };
+    updateRoleColor();
+    roleSelect.addEventListener('change', () => {
+        updateRoleColor();
+        clearAlerts();
     });
 
     // 2. Show/Hide toggles for both new password inputs
@@ -61,9 +54,15 @@ document.addEventListener('DOMContentLoaded', () => {
         clearAlerts();
 
         const email = document.getElementById('email').value.trim();
+        const role  = roleSelect.value;
 
         if (!email) {
             showError('Please enter your registered university email.');
+            return;
+        }
+
+        if (!role) {
+            showError('Please select your role.');
             return;
         }
 
@@ -81,7 +80,6 @@ document.addEventListener('DOMContentLoaded', () => {
         .then(data => {
             if (data.status === 'success') {
                 verifiedUserId.value = data.user_id;
-                roleTabsBox.style.display = 'none';
                 verifyForm.style.display = 'none';
                 resetForm.style.display = 'block';
                 stepTag.textContent = 'Step 2 of 2';

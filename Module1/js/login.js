@@ -1,11 +1,10 @@
-// Module1/js/login.js
+// module1/js/login.js
 document.addEventListener('DOMContentLoaded', () => {
     const togglePassword = document.getElementById('togglePassword');
     const passwordInput  = document.getElementById('password');
     const emailInput     = document.getElementById('email');
     const rememberCheck  = document.getElementById('rememberMe');
-    const roleGroupInput = document.getElementById('role_group');
-    const roleTabs       = document.querySelectorAll('.role-tab');
+    const roleSelect     = document.getElementById('role_group');
     const loginForm      = document.getElementById('loginForm');
     const serverAlert    = document.getElementById('serverAlert');
     const loginBtn       = document.getElementById('loginBtn');
@@ -29,19 +28,14 @@ document.addEventListener('DOMContentLoaded', () => {
         rememberCheck.checked = true;
     }
 
-    // Tab switching handler (updates hidden role_group input)
-    roleTabs.forEach(tab => {
-        tab.addEventListener('click', () => {
-            roleTabs.forEach(t => {
-                t.classList.remove('active');
-                t.setAttribute('aria-selected', 'false');
-            });
-            tab.classList.add('active');
-            tab.setAttribute('aria-selected', 'true');
-
-            roleGroupInput.value = tab.dataset.group;
-            hideError();
-        });
+    // Gray placeholder color for unselected role dropdown + clear error on change
+    const updateRoleColor = () => {
+        roleSelect.style.color = roleSelect.value === '' ? '#9ca3af' : '#111827';
+    };
+    updateRoleColor();
+    roleSelect.addEventListener('change', () => {
+        updateRoleColor();
+        hideError();
     });
 
     // Show / Hide password toggle
@@ -68,8 +62,14 @@ document.addEventListener('DOMContentLoaded', () => {
         e.preventDefault();
         hideError();
 
+        const role     = roleSelect.value;
         const email    = emailInput.value.trim();
         const password = passwordInput.value;
+
+        if (!role) {
+            showError('Please select your role.');
+            return;
+        }
 
         if (!email || !password) {
             showError('Please enter your university email and password.');

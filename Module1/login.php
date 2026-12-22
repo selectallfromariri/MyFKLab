@@ -1,22 +1,40 @@
 <?php
-// Module1/login.php
+// module1/login.php
 session_start();
 require_once '../shared/includes/db.php';
 
+function getDashboardByRole(string $roleName): string {
+    return match ($roleName) {
+        'Student'              => 'dashboard_student.php',
+        'Lab Technical Staff'  => 'dashboard_lab_tech.php',
+        'Lab Administrator'    => 'dashboard_lab_admin.php',
+        'System Administrator' => 'dashboard_sys_admin.php',
+        default                => 'dashboard_student.php',
+    };
+}
+
 // Redirect immediately if user already has an active session
 if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_SESSION['user_id'])) {
-    $redirectPage = (($_SESSION['role_name'] ?? '') === 'Student') ? 'student_dashboard.php' : 'dashboard.php';
+    $redirectPage = getDashboardByRole($_SESSION['role_name'] ?? 'Student');
     header("Location: {$redirectPage}");
     exit();
 }
 
-// Handle POST request: Authenticate user login by email, password & selected tab group
+// Handle POST request: Authenticate user login by email, password & selected role
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     header('Content-Type: application/json; charset=utf-8');
 
     $email      = trim($_POST['email'] ?? '');
     $password   = $_POST['password'] ?? '';
-    $role_group = trim($_POST['role_group'] ?? 'general');
+    $role_group = trim($_POST['role_group'] ?? '');
+
+    if (empty($role_group)) {
+        echo json_encode([
+            'status'  => 'error',
+            'message' => 'Please select your role.'
+        ]);
+        exit();
+    }
 
     if (empty($email) || empty($password)) {
         echo json_encode([
@@ -26,21 +44,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit();
     }
 
-    try {
-        if ($role_group === 'admin') {
-            $roleFilter = "r.role_name IN ('System Administrator', 'Lab Administrator')";
-        } else {
-            $roleFilter = "r.role_name IN ('Student', 'Lab Technical Staff')";
-        }
+    $roleMap = [
+        'student'   => 'Student',
+        'lab_tech'  => 'Lab Technical Staff',
+        'lab_admin' => 'Lab Administrator',
+        'sys_admin' => 'System Administrator',
+    ];
 
+    $selectedRole = $roleMap[$role_group] ?? null;
+
+    if (!$selectedRole) {
+        echo json_encode([
+            'status'  => 'error',
+            'message' => 'Invalid role selected.'
+        ]);
+        exit();
+    }
+
+    try {
         $sql = "SELECT u.user_id, u.role_id, u.name, u.email, u.password, u.status, r.role_name 
                 FROM users u
                 INNER JOIN role r ON u.role_id = r.role_id
-                WHERE u.email = :email AND $roleFilter
+                WHERE u.email = :email AND r.role_name = :role_name
                 LIMIT 1";
 
         $stmt = $pdo->prepare($sql);
-        $stmt->execute([':email' => $email]);
+        $stmt->execute([
+            ':email'     => $email,
+            ':role_name' => $selectedRole,
+        ]);
         $user = $stmt->fetch();
 
         if ($user && password_verify($password, $user['password'])) {
@@ -63,7 +95,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_SESSION['role_id']   = $user['role_id'];
                 $_SESSION['role_name'] = $user['role_name'];
 
-                $redirectPage = ($user['role_name'] === 'Student') ? 'student_dashboard.php' : 'dashboard.php';
+                $redirectPage = getDashboardByRole($user['role_name']);
 
                 echo json_encode([
                     'status'   => 'success',
@@ -184,36 +216,38 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <p>Enter your university credentials to continue.</p>
                 </div>
 
-                <!-- Segmented Role Category Switcher -->
-                <div class="role-tabs" role="tablist" aria-label="Account Type">
-                    <button type="button" class="role-tab active" data-group="general" role="tab" aria-selected="true">
-                        Student / Staff
-                    </button>
-                    <button type="button" class="role-tab" data-group="admin" role="tab" aria-selected="false">
-                        Administrator
-                    </button>
-                </div>
-
                 <!-- Error Alert Box -->
                 <div class="alert-error" id="serverAlert" style="display: none;"></div>
 
                 <form id="loginForm" novalidate>
-                    <input type="hidden" name="role_group" id="role_group" value="general">
 
-                    <!-- 1. University Email -->
+                    <!-- 2. University Email -->
                     <div class="form-group">
                         <label for="email">University email</label>
                         <input type="email" name="email" id="email" 
                                placeholder="name@umpsa.edu.my" required>
                     </div>
 
-                    <!-- 2. Password -->
+                    <!-- 3. Password -->
                     <div class="form-group">
                         <label for="password">Password</label>
                         <div class="password-wrapper">
                             <input type="password" name="password" id="password" 
                                    placeholder="Enter your password" required>
                             <button type="button" id="togglePassword" class="toggle-btn" aria-label="Show password">Show</button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="role_group">Sign in as</label>
+                        <div class="select-wrapper">
+                            <select name="role_group" id="role_group" required>
+                                <option value="" disabled selected>Select a role</option>
+                                <option value="student">Student / Staff</option>
+                                <option value="lab_tech">Lab Technical Staff</option>
+                                <option value="lab_admin">Lab Administrator</option>
+                                <option value="sys_admin">System Administrator</option>
+                            </select>
                         </div>
                     </div>
 

@@ -1,0 +1,421 @@
+/* module1/css/dashboard_lab_admin.css - Lab Administrator Dashboard */
+
+/* =========================================================
+   1. PAGE HEADER
+   ========================================================= */
+.page-header-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.page-eyebrow {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.9px;
+    text-transform: uppercase;
+    color: #0b6e6e;
+    margin-bottom: 4px;
+}
+
+.page-heading {
+    font-size: 1.75rem;
+    font-weight: 600;
+    color: #111827;
+    letter-spacing: -0.4px;
+    margin-bottom: 4px;
+}
+
+.page-subtitle {
+    font-size: 0.86rem;
+    color: #6b7280;
+}
+
+.admin-alert {
+    padding: 11px 16px;
+    border-radius: 10px;
+    font-size: 0.84rem;
+    font-weight: 500;
+}
+
+.admin-alert.success {
+    background-color: #ecfdf5;
+    color: #065f46;
+    border: 1px solid #a7f3d0;
+}
+
+.admin-alert.error {
+    background-color: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+}
+
+/* =========================================================
+   2. 4-COLUMN KPI ROW
+   ========================================================= */
+.kpi-grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+}
+
+.kpi-stat-card {
+    background-color: #ffffff;
+    border: 1px solid #e6eaed;
+    border-top: 3px solid #0b6e6e;
+    border-radius: 12px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+}
+
+.kpi-stat-card.accent-teal { border-top-color: #0b6e6e; }
+.kpi-stat-card.accent-gold { border-top-color: #f4c44e; }
+.kpi-stat-card.accent-blue { border-top-color: #1e429f; }
+.kpi-stat-card.accent-gray { border-top-color: #6b7280; }
+
+.kpi-label {
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: #6b7280;
+}
+
+.kpi-stat-card .kpi-value {
+    font-size: 1.7rem;
+    font-weight: 700;
+    color: #111827;
+    margin: 6px 0 4px 0;
+    letter-spacing: -0.5px;
+}
+
+.kpi-meta {
+    font-size: 0.72rem;
+    color: #9ca3af;
+}
+
+/* =========================================================
+   3. 4-COLUMN CHARTS ROW
+   ========================================================= */
+.charts-grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+}
+
+.chart-box-sm {
+    position: relative;
+    height: 155px;
+    width: 100%;
+    margin-top: 8px;
+}
+
+/* Most Booked Labs Horizontal Rank List */
+.lab-rank-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 10px;
+}
+
+.lab-rank-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.76rem;
+}
+
+.lab-rank-name {
+    color: #4b5563;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.lab-rank-track {
+    height: 8px;
+    background-color: #f0f2f4;
+    border-radius: 99px;
+    overflow: hidden;
+}
+
+.lab-rank-fill {
+    height: 100%;
+    background-color: #0b8787;
+    border-radius: 99px;
+}
+
+.lab-rank-cnt {
+    color: #111827;
+    font-weight: 600;
+    min-width: 20px;
+    text-align: right;
+}
+
+/* Donut Chart */
+.donut-layout-sm {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 8px;
+}
+
+.donut-wrapper-sm {
+    position: relative;
+    width: 112px;
+    height: 112px;
+    flex-shrink: 0;
+}
+
+.donut-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+}
+
+.donut-center strong {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #111827;
+    line-height: 1.1;
+}
+
+.donut-center span {
+    font-size: 0.64rem;
+    color: #6b7280;
+}
+
+.donut-legend-sm {
+    list-style: none;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    font-size: 0.73rem;
+}
+
+.donut-legend-sm li,
+.penalty-breakdown-list li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #4b5563;
+}
+
+.dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+.legend-name {
+    flex: 1;
+}
+
+.donut-legend-sm strong,
+.penalty-breakdown-list strong {
+    color: #111827;
+    font-weight: 600;
+}
+
+.empty-inline {
+    font-size: 0.82rem;
+    color: #9ca3af;
+    text-align: center;
+    padding: 36px 0;
+}
+
+.empty-inline-left {
+    font-size: 0.84rem;
+    color: #6b7280;
+    padding: 16px 0;
+}
+
+/* =========================================================
+   4. PENDING BOOKINGS TABLE
+   ========================================================= */
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.83rem;
+}
+
+.data-table thead th {
+    text-align: left;
+    background-color: #eaf4f4;
+    color: #0b6e6e;
+    font-size: 0.73rem;
+    font-weight: 600;
+    padding: 11px 14px;
+    border-bottom: 1px solid #d7eaea;
+}
+
+.data-table tbody td {
+    padding: 13px 14px;
+    border-bottom: 1px solid #f0f2f4;
+    color: #374151;
+    vertical-align: middle;
+}
+
+.data-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.empty-cell {
+    text-align: center;
+    color: #6b7280;
+    padding: 26px 14px !important;
+}
+
+.item-name {
+    display: block;
+    font-weight: 600;
+    color: #111827;
+}
+
+.item-code {
+    display: block;
+    font-size: 0.72rem;
+    color: #9ca3af;
+    margin-top: 2px;
+}
+
+.action-btn-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-confirm,
+.btn-cancel {
+    border: none;
+    border-radius: 7px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    padding: 6px 12px;
+    cursor: pointer;
+    transition: opacity 0.2s;
+}
+
+.btn-confirm {
+    background-color: #e6f4f4;
+    color: #0b6e6e;
+}
+
+.btn-cancel {
+    background-color: #fef2f2;
+    color: #dc2626;
+}
+
+.btn-confirm:hover,
+.btn-cancel:hover {
+    opacity: 0.82;
+}
+
+/* Status Pills */
+.status-pill.warning { background-color: #fef6df; color: #b78103; }
+.status-pill.warning::before { background-color: #b78103; }
+
+.status-pill.active { background-color: #e6f4f4; color: #0b6e6e; }
+.status-pill.active::before { background-color: #0b6e6e; }
+
+.status-pill.info { background-color: #eff6ff; color: #1d4ed8; }
+.status-pill.info::before { background-color: #1d4ed8; }
+
+/* =========================================================
+   5. BOTTOM 2-COLUMN ROW
+   ========================================================= */
+.bottom-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1.25fr;
+    gap: 18px;
+}
+
+.closure-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.closure-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 12px 0;
+    border-bottom: 1px solid #f0f2f4;
+}
+
+.closure-row:last-child {
+    border-bottom: none;
+}
+
+.closure-row strong {
+    display: block;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: #111827;
+}
+
+.closure-row span {
+    display: block;
+    font-size: 0.74rem;
+    color: #6b7280;
+    margin-top: 2px;
+}
+
+.penalty-collection-layout {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    align-items: center;
+    gap: 18px;
+}
+
+.penalty-breakdown-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 0.78rem;
+}
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+@media (max-width: 1280px) {
+    .charts-grid-4 {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 1080px) {
+    .kpi-grid-4 {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .bottom-grid-2,
+    .penalty-collection-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 640px) {
+    .kpi-grid-4,
+    .charts-grid-4 {
+        grid-template-columns: 1fr;
+    }
+}

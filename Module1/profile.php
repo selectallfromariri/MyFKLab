@@ -1,7 +1,11 @@
 <?php
-// Module1/profile.php
+// module1/profile.php
 session_start();
 require_once '../shared/includes/db.php';
+
+$pageTitle  = 'My Profile';
+$pageCrumb  = 'My profile';
+$activePage = 'profile';
 
 $isAjax = (
     $_SERVER['REQUEST_METHOD'] === 'POST' ||
@@ -16,10 +20,10 @@ if (!isset($_SESSION['user_id'])) {
         header('Content-Type: application/json; charset=utf-8');
         echo json_encode([
             'status'   => 'unauthenticated',
-            'redirect' => 'login.php'
+            'redirect' => '/MyFKLabCombine/module1/login.php'
         ]);
     } else {
-        header('Location: login.php');
+        header('Location: /MyFKLabCombine/module1/login.php');
     }
     exit;
 }
@@ -79,7 +83,6 @@ function fetchFullUserProfile(PDO $pdo, int $userId): ?array {
     $progIdExpr = ($hasStudentTable && in_array('program_id', $studentCols)) ? 'sp.program_id' : 'NULL AS program_id';
     $yearExpr   = ($hasStudentTable && in_array('year_of_study', $studentCols)) ? 'sp.year_of_study' : '1 AS year_of_study';
 
-    // Support emergency contact columns on either `users` or `student_profile`
     if (in_array('emergency_contact_name', $userCols)) {
         $emNameExpr = 'u.emergency_contact_name';
     } elseif ($hasStudentTable && in_array('emergency_contact_name', $studentCols)) {
@@ -138,17 +141,16 @@ function fetchAcademicPrograms(PDO $pdo): array {
     }
 }
 
-// 2. Handle AJAX JSON Requests (GET ?ajax=1 or POST actions)
+// 2. Handle AJAX JSON Requests
 if ($isAjax) {
     header('Content-Type: application/json; charset=utf-8');
 
     try {
-        // GET: Fetch current user's profile & academic programs
         if ($_SERVER['REQUEST_METHOD'] === 'GET') {
             $user = fetchFullUserProfile($pdo, $userId);
             if (!$user) {
                 session_destroy();
-                echo json_encode(['status' => 'unauthenticated', 'redirect' => 'login.php']);
+                echo json_encode(['status' => 'unauthenticated', 'redirect' => '/MyFKLabCombine/module1/login.php']);
                 exit;
             }
 
@@ -160,7 +162,6 @@ if ($isAjax) {
             exit;
         }
 
-        // POST: Handle Update Profile, Update Password, or Delete Account
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $input = json_decode(file_get_contents('php://input'), true);
             if (!is_array($input)) {
@@ -169,9 +170,7 @@ if ($isAjax) {
 
             $action = $input['action'] ?? '';
 
-            // ---------------------------------------------------------
-            // ACTION 1: UPDATE COMBINED PERSONAL & EMERGENCY DETAILS
-            // ---------------------------------------------------------
+            // ACTION 1: UPDATE PROFILE
             if ($action === 'update_profile') {
                 $name    = trim($input['name'] ?? '');
                 $phone   = trim($input['phone'] ?? '');
@@ -267,9 +266,7 @@ if ($isAjax) {
                 exit;
             }
 
-            // ---------------------------------------------------------
             // ACTION 2: UPDATE PASSWORD
-            // ---------------------------------------------------------
             if ($action === 'update_password') {
                 $currentPassword = $input['current_password'] ?? '';
                 $newPassword     = $input['new_password'] ?? '';
@@ -320,9 +317,7 @@ if ($isAjax) {
                 exit;
             }
 
-            // ---------------------------------------------------------
             // ACTION 3: DELETE ACCOUNT
-            // ---------------------------------------------------------
             if ($action === 'delete_account') {
                 $password = $input['password'] ?? '';
                 if ($password === '') {
@@ -348,7 +343,6 @@ if ($isAjax) {
                     exit;
                 }
 
-                // Prevent deleting the last System Administrator
                 if ($row['role_name'] === 'System Administrator') {
                     $adminCount = (int)$pdo->query("
                         SELECT COUNT(*) FROM users u
@@ -367,7 +361,6 @@ if ($isAjax) {
 
                 $pdo->beginTransaction();
 
-                // Clean up child records if foreign keys do not cascade
                 $optionalTables = ['student_document', 'student_profile'];
                 foreach ($optionalTables as $tbl) {
                     if (!empty(getTableColumns($pdo, $tbl))) {
@@ -384,7 +377,7 @@ if ($isAjax) {
                 echo json_encode([
                     'status'   => 'success',
                     'message'  => 'Your account has been permanently deleted.',
-                    'redirect' => 'login.php'
+                    'redirect' => '/MyFKLabCombine/module1/login.php'
                 ]);
                 exit;
             }
@@ -413,73 +406,18 @@ if ($isAjax) {
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/layout.css">
-    <link rel="stylesheet" href="css/profile.css?v=3">
+    <link rel="stylesheet" href="../shared/css/layout.css">
+    <link rel="stylesheet" href="css/profile.css?v=4">
 </head>
 <body>
     <div class="app-layout">
-        <!-- Left Sidebar -->
-        <aside class="sidebar">
-            <div class="sidebar-brand">
-                <img src="../shared/assets/umpsa-logo.png" alt="UMPSA Logo" class="brand-logo-img">
-                <div>
-                    <span class="brand-title">MyFKLab</span>
-                    <span class="brand-sub">Faculty of Computing</span>
-                </div>
-            </div>
-            <div class="brand-gold-bar"></div>
-
-            <!-- Role-based Navigation Populated by profile.js -->
-            <nav class="sidebar-nav" id="sidebarNav">
-                <div class="nav-group-label">Overview</div>
-                <a href="dashboard.php" class="nav-item" id="dashboardHomeLink">
-                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <rect x="3" y="3" width="7" height="7" rx="1"></rect>
-                        <rect x="14" y="3" width="7" height="7" rx="1"></rect>
-                        <rect x="14" y="14" width="7" height="7" rx="1"></rect>
-                        <rect x="3" y="14" width="7" height="7" rx="1"></rect>
-                    </svg>
-                    <span>Dashboard</span>
-                </a>
-                <div id="roleNavLinks"></div>
-            </nav>
-        </aside>
+        <!-- Centralized Role-Based Sidebar -->
+        <?php include '../shared/includes/sidebar.php'; ?>
 
         <!-- Main Content Area -->
         <div class="main-wrapper">
-            <!-- Top Sticky Utility Header -->
-            <header class="topbar">
-                <span class="topbar-crumb">My profile</span>
-
-                <div class="user-menu-wrapper" id="userMenuWrapper">
-                    <div class="user-profile-box">
-                        <div class="user-text">
-                            <span class="user-name" id="topUserName"><?= htmlspecialchars($_SESSION['name'] ?? 'Loading...') ?></span>
-                            <span class="user-role-sub" id="topUserRole"><?= htmlspecialchars($_SESSION['role_name'] ?? 'Account') ?></span>
-                        </div>
-                        <button type="button" class="user-avatar-btn" id="userAvatar" aria-haspopup="true" aria-expanded="false" title="Account menu">FK</button>
-                    </div>
-
-                    <div class="user-dropdown" id="userDropdown" role="menu">
-                        <a href="profile.php" class="dropdown-item active-item" role="menuitem">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                                <circle cx="12" cy="7" r="4"></circle>
-                            </svg>
-                            <span>Manage profile</span>
-                        </a>
-                        <div class="dropdown-divider"></div>
-                        <button type="button" id="logoutBtn" class="dropdown-item danger" role="menuitem">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-                                <polyline points="16 17 21 12 16 7"></polyline>
-                                <line x1="21" y1="12" x2="9" y2="12"></line>
-                            </svg>
-                            <span>Log out</span>
-                        </button>
-                    </div>
-                </div>
-            </header>
+            <!-- Centralized Top Header -->
+            <?php include '../shared/includes/header.php'; ?>
 
             <!-- Profile Workspace Content -->
             <main class="content-area">
@@ -659,26 +597,19 @@ if ($isAjax) {
                                 <div class="form-grid-3">
                                     <div class="form-group">
                                         <label for="currentPassword">Current password</label>
-                                        <input type="password" id="currentPassword" name="current_password" class="form-control editable-always" placeholder="Enter current password" required>
+                                        <input type="password" id="currentPassword" name="current_password" class="form-control" placeholder="Enter current password" required>
                                     </div>
 
                                     <div class="form-group">
                                         <label for="newPassword">New password</label>
-                                        <input type="password" id="newPassword" name="new_password" class="form-control editable-always" placeholder="Min. 8 characters" required>
+                                        <input type="password" id="newPassword" name="new_password" class="form-control" placeholder="Min. 8 chars, A-Z, 0-9, symbol" required>
                                     </div>
 
                                     <div class="form-group">
                                         <label for="confirmPassword">Confirm new password</label>
-                                        <input type="password" id="confirmPassword" name="confirm_password" class="form-control editable-always" placeholder="Re-enter new password" required>
+                                        <input type="password" id="confirmPassword" name="confirm_password" class="form-control" placeholder="Re-enter new password" required>
                                     </div>
                                 </div>
-
-                                <ul class="field-hint-list">
-                                    <li>Password must be at least 8 characters long</li>
-                                    <li>Contain at least one uppercase letter</li>
-                                    <li>Contain at least one number</li>
-                                    <li>Contain at least one special character (such as #, @, $)</li>
-                                </ul>
 
                                 <div class="form-actions">
                                     <button type="submit" class="btn-teal" id="updatePasswordBtn">Update password</button>
@@ -686,41 +617,41 @@ if ($isAjax) {
                             </form>
                         </section>
 
-                        <!-- Card 3: Danger Zone - Delete Account -->
+                        <!-- Card 3: Danger Zone -->
                         <section class="panel-card danger-zone-card">
-                            <div class="danger-zone-row">
+                            <div class="panel-header">
                                 <div>
                                     <h3>Delete account</h3>
-                                    <p class="panel-sub">Permanently remove your MyFKLab account and personal profile data. This action cannot be undone.</p>
+                                    <p class="panel-sub">Permanently remove your MyFKLab account and associated profile data. This action cannot be undone.</p>
                                 </div>
-                                <button type="button" class="btn-danger-outline" id="openDeleteModalBtn">Delete account</button>
+                                <button type="button" class="btn-danger" id="openDeleteModalBtn">Delete account</button>
                             </div>
                         </section>
                     </div>
                 </div>
             </main>
         </div>
+    </div>
 
-        <!-- Delete Account Confirmation Modal -->
-        <div class="modal-backdrop" id="deleteModal" aria-hidden="true">
-            <div class="modal-card" role="dialog" aria-labelledby="deleteModalTitle">
-                <h3 id="deleteModalTitle">Delete your MyFKLab account?</h3>
-                <p>This will permanently delete your account, student/staff profile records, and uploaded verification documents. Please enter your password to confirm.</p>
-
-                <form id="deleteAccountForm">
-                    <div class="form-group">
-                        <label for="deleteConfirmPassword">Account password</label>
-                        <input type="password" id="deleteConfirmPassword" class="form-control editable-always" placeholder="Enter your password" required>
-                    </div>
-                    <div class="modal-actions">
-                        <button type="button" class="btn-secondary" id="closeDeleteModalBtn">Cancel</button>
-                        <button type="submit" class="btn-danger-solid" id="confirmDeleteBtn">Yes, delete my account</button>
-                    </div>
-                </form>
-            </div>
+    <!-- Delete Account Confirmation Modal -->
+    <div class="modal-overlay hidden" id="deleteModal">
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+            <h3 id="deleteModalTitle">Confirm account deletion</h3>
+            <p>Please enter your current password to permanently delete your account.</p>
+            <form id="deleteAccountForm">
+                <div class="form-group">
+                    <label for="deletePassword">Current password</label>
+                    <input type="password" id="deletePassword" name="password" class="form-control" placeholder="Enter your password" required>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" id="closeDeleteModalBtn">Cancel</button>
+                    <button type="submit" class="btn-danger" id="confirmDeleteBtn">Permanently delete</button>
+                </div>
+            </form>
         </div>
     </div>
 
-    <script src="js/profile.js?v=3"></script>
+    <script src="../shared/js/layout.js"></script>
+    <script src="js/profile.js?v=4"></script>
 </body>
 </html>

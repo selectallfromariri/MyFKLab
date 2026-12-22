@@ -1,9 +1,79 @@
-/* Module1/css/equipment.css */
-/* Note: Core layout, sidebar, topbar, KPIs, and panel-card are handled by css/layout.css */
+/* module1/css/equipment.css */
+/* Core layout, sidebar, topbar, alert-banner, and panel-card are handled by ../shared/css/layout.css */
+
+/* Page Header */
+.page-header-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.portal-eyebrow {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.9px;
+    text-transform: uppercase;
+    color: #0b6e6e;
+    margin-bottom: 4px;
+}
+
+.page-header-row h1 {
+    font-size: 1.85rem;
+    font-weight: 600;
+    color: #111827;
+    letter-spacing: -0.4px;
+}
+
+.page-header-row p {
+    font-size: 0.86rem;
+    color: #6b7280;
+    margin-top: 4px;
+}
 
 .header-btn-group {
     display: flex;
     gap: 10px;
+}
+
+/* KPI Strip */
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+}
+
+.kpi-card {
+    background-color: #ffffff;
+    border: 1px solid #e6eaed;
+    border-radius: 14px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    border-top: 3px solid transparent;
+}
+
+.kpi-card.accent-teal { border-top-color: #0b6e6e; }
+.kpi-card.accent-gold { border-top-color: #f4c44e; }
+
+.kpi-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #6b7280;
+}
+
+.kpi-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: #111827;
+    line-height: 1.2;
+}
+
+.kpi-meta {
+    font-size: 0.74rem;
+    color: #9ca3af;
 }
 
 .btn-gold {
@@ -170,13 +240,15 @@
 }
 
 .status-pill.rejected,
-.status-pill.damaged {
+.status-pill.damaged,
+.status-pill.unavailable {
     background-color: #fef2f2;
     color: #b91c1c;
 }
 
 .status-pill.rejected::before,
-.status-pill.damaged::before {
+.status-pill.damaged::before,
+.status-pill.unavailable::before {
     background-color: #dc2626;
 }
 
@@ -415,7 +487,20 @@
     }
 }
 
+@media (max-width: 1024px) {
+    .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
 @media (max-width: 768px) {
+    .page-header-row {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .kpi-grid {
+        grid-template-columns: 1fr;
+    }
     .toolbar-row,
     .search-controls {
         flex-direction: column;

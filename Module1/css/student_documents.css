@@ -1,5 +1,36 @@
-/* Module1/css/student_documents.css */
-/* Note: Core layout, sidebar, topbar, alert-banner, and panel-card are handled by css/layout.css */
+/* module1/css/student_documents.css */
+/* Core layout, sidebar, topbar, alert-banner, and panel-card are handled by ../shared/css/layout.css */
+
+/* Page Header */
+.page-header-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.portal-eyebrow {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.9px;
+    text-transform: uppercase;
+    color: #0b6e6e;
+    margin-bottom: 4px;
+}
+
+.page-header-row h1 {
+    font-size: 1.85rem;
+    font-weight: 600;
+    color: #111827;
+    letter-spacing: -0.4px;
+}
+
+.page-header-row p {
+    font-size: 0.86rem;
+    color: #6b7280;
+    margin-top: 4px;
+}
 
 .account-badge-box {
     background-color: #ffffff;
@@ -296,6 +327,11 @@
 
 /* Responsive */
 @media (max-width: 960px) {
+    .page-header-row {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
     .docs-grid {
         grid-template-columns: 1fr;
     }

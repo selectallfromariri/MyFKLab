@@ -1,6 +1,8 @@
 <?php
-// Module1/logout.php
-session_start();
+// module1/logout.php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
 // Unset all session variables
 $_SESSION = [];
@@ -23,15 +25,15 @@ if (ini_get('session.use_cookies')) {
 session_destroy();
 
 // Support both AJAX (fetch) requests and direct browser navigation
+// Support both AJAX (fetch) requests and direct browser navigation
 if (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest') {
-    header('Content-Type: application/json');
+    header('Content-Type: application/json; charset=utf-8');
     echo json_encode([
         'status'   => 'success',
-        'redirect' => 'login.php'
+        'redirect' => '/MyFKLabCombine/module1/login.php'
     ]);
     exit();
 }
 
-header('Location: login.php');
+header('Location: /MyFKLabCombine/module1/login.php');
 exit();
-?>

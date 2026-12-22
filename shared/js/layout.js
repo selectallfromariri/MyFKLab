@@ -1,4 +1,5 @@
-// MyFKLab Shared Layout Interactions, User Header & Role-Based Sidebar
+// shared/js/layout.js
+// Unified MyFKLab Shared Layout Interactions, User Header & Auth Redirects
 window.MyFKLabLayout = (() => {
     function getInitials(fullName) {
         if (!fullName) return 'FK';
@@ -17,10 +18,14 @@ window.MyFKLabLayout = (() => {
             .replace(/'/g, '&#39;');
     }
 
-    function applyUserSession(user, activePage) {
+    /**
+     * Updates the topbar user info from an AJAX/JSON session response.
+     * (Sidebar navigation is rendered server-side by shared/includes/sidebar.php)
+     */
+    function applyUserSession(user) {
         if (!user) return;
-        const nameEl = document.getElementById('userName') || document.getElementById('topUserName');
-        const roleEl = document.getElementById('userRole') || document.getElementById('topUserRole');
+        const nameEl   = document.getElementById('userName') || document.getElementById('topUserName');
+        const roleEl   = document.getElementById('userRole') || document.getElementById('topUserRole');
         const avatarEl = document.getElementById('userAvatar');
 
         if (nameEl) nameEl.textContent = user.name || 'User';
@@ -30,45 +35,16 @@ window.MyFKLabLayout = (() => {
                 : (user.role_name || 'Account');
         }
         if (avatarEl) avatarEl.textContent = getInitials(user.name);
-
-        // Enforce student-only sidebar navigation (students cannot see admin pages)
-        const sidebarNav = document.getElementById('sidebarNav');
-        if (sidebarNav && user.role_name === 'Student') {
-            sidebarNav.innerHTML = `
-                <div class="nav-group-label">Student Portal</div>
-                <a href="penaltymy.html" class="nav-item ${activePage === 'penaltymy' ? 'active' : ''}">
-                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
-                        <line x1="12" y1="9" x2="12" y2="13"></line>
-                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
-                    </svg>
-                    <span>My Penalties</span>
-                </a>
-            `;
-        }
-
-        // Update top-right user dropdown link based on role
-        const userDropdown = document.getElementById('userDropdown');
-        if (userDropdown) {
-            const firstLink = userDropdown.querySelector('a.dropdown-item');
-            if (firstLink) {
-                if (user.role_name === 'Student') {
-                    firstLink.href = 'penaltymy.html';
-                    const label = firstLink.querySelector('span');
-                    if (label) label.textContent = 'My Penalties';
-                } else {
-                    firstLink.href = 'penaltydboard.html';
-                    const label = firstLink.querySelector('span');
-                    if (label) label.textContent = 'Penalty Dashboard';
-                }
-            }
-        }
     }
 
     function handleAuthRedirect(data) {
         if (!data) return false;
-        if (data.status === 'unauthenticated' || data.status === 'forbidden') {
-            window.location.replace(data.redirect || 'penaltymy.html');
+        if (data.status === 'unauthenticated') {
+            window.location.replace(data.redirect || '../module1/login.php');
+            return true;
+        }
+        if (data.status === 'forbidden') {
+            window.location.replace(data.redirect || '../module1/dashboard_student.php');
             return true;
         }
         return false;
@@ -117,7 +93,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (logoutBtn) {
         logoutBtn.addEventListener('click', () => {
             if (confirm('Are you sure you want to log out?')) {
-                window.location.href = '../shared/includes/auth.php?action=logout';
+                window.location.href = '/MyFKLabCombine/module1/logout.php';
             }
         });
     }

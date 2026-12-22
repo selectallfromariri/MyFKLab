@@ -1,5 +1,9 @@
 <?php
-// Module1/equipment_view.php
+// module1/equipment_view.php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
 $isAjax = (
     (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest') ||
     (isset($_GET['ajax']) && $_GET['ajax'] === '1') ||
@@ -87,6 +91,20 @@ if ($isAjax) {
     }
     exit;
 }
+
+// Context-aware CTA button
+$ctaHref  = '/MyFKLabCombine/module1/login.php';
+$ctaLabel = 'Log in to MyFKLab to borrow';
+
+if (isset($_SESSION['user_id'])) {
+    if (($_SESSION['role_name'] ?? '') === 'Student') {
+        $ctaHref  = '/MyFKLabCombine/module3/borrow_equipment.php';
+        $ctaLabel = 'Go to Browse Equipment';
+    } else {
+        $ctaHref  = '/MyFKLabCombine/module1/equipment.php';
+        $ctaLabel = 'Back to Equipment Inventory';
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -134,14 +152,18 @@ if ($isAjax) {
                 .replace(/&/g, '&amp;')
                 .replace(/</g, '&lt;')
                 .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;');
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
         }
 
+        const ctaHref  = <?= json_encode($ctaHref) ?>;
+        const ctaLabel = <?= json_encode($ctaLabel) ?>;
+
         const params = new URLSearchParams(window.location.search);
-        const code = params.get('code') || '';
+        const code   = params.get('code') || '';
         const bodyEl = document.getElementById('cardBody');
 
-        fetch(`equipment_view.php?code=${encodeURIComponent(code)}&ajax=1`, {
+        fetch(`/MyFKLabCombine/module1/equipment_view.php?code=${encodeURIComponent(code)}&ajax=1`, {
             headers: { 'X-Requested-With': 'XMLHttpRequest' }
         })
             .then(res => res.json())
@@ -166,7 +188,7 @@ if ($isAjax) {
                     <div class="spec-row"><span>Category</span><strong>${escapeHtml(eq.category_name)}</strong></div>
                     <div class="spec-row"><span>Lab location</span><strong>${escapeHtml(eq.location_name)} (${escapeHtml(eq.room_number)})</strong></div>
                     <div class="spec-row"><span>Custodian / owner</span><strong>${escapeHtml(eq.owner_name || 'Faculty of Computing (FK)')}</strong></div>
-                    <a href="login.php" class="btn-login">Log in to MyFKLab to borrow</a>
+                    <a href="${escapeHtml(ctaHref)}" class="btn-login">${escapeHtml(ctaLabel)}</a>
                 `;
             })
             .catch(() => {

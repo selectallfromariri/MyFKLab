@@ -1,52 +1,15 @@
-// Module1/js/student_documents.js
+// module1/js/student_documents.js
 document.addEventListener('DOMContentLoaded', () => {
-    const userAvatarEl = document.getElementById('userAvatar');
-    const userDropdown = document.getElementById('userDropdown');
-    const logoutBtn    = document.getElementById('logoutBtn');
-    const alertBanner  = document.getElementById('alertBanner');
-
-    // 1. Global Click Handler for Top-Right Avatar Dropdown
-    document.addEventListener('click', (e) => {
-        const clickedAvatar = e.target.closest('#userAvatar');
-        if (clickedAvatar && userDropdown) {
-            e.stopPropagation();
-            const isOpen = userDropdown.classList.toggle('show');
-            clickedAvatar.setAttribute('aria-expanded', String(isOpen));
-            return;
-        }
-
-        if (userDropdown && !userDropdown.contains(e.target)) {
-            userDropdown.classList.remove('show');
-            if (userAvatarEl) userAvatarEl.setAttribute('aria-expanded', 'false');
-        }
-    });
-
-    // 2. Logout Handler
-    if (logoutBtn) {
-        logoutBtn.addEventListener('click', () => {
-            if (!confirm('Are you sure you want to log out of MyFKLab?')) return;
-            fetch('logout.php', {
-                method: 'POST',
-                headers: { 'X-Requested-With': 'XMLHttpRequest' }
-            })
-                .then(res => res.json())
-                .then(data => { window.location.href = data.redirect || 'login.php'; })
-                .catch(() => { window.location.href = 'logout.php'; });
-        });
-    }
+    const alertBanner = document.getElementById('alertBanner');
 
     function showAlert(message, type = 'success') {
         alertBanner.textContent = message;
         alertBanner.className = `alert-banner ${type}`;
         window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function getInitials(fullName) {
-        if (!fullName) return 'FK';
-        const cleaned = fullName.replace(/\(.*?\)/g, '').trim();
-        const parts = cleaned.split(/\s+/);
-        if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
-        return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+        setTimeout(() => {
+            alertBanner.className = 'alert-banner';
+            alertBanner.textContent = '';
+        }, 4500);
     }
 
     function escapeHtml(str) {
@@ -55,10 +18,11 @@ document.addEventListener('DOMContentLoaded', () => {
             .replace(/&/g, '&amp;')
             .replace(/</g, '&lt;')
             .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;');
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
     }
 
-    // Resolve uploaded file paths safely from Module1/
+    // Resolve uploaded file paths safely from module1/
     function resolveDocUrl(filePath) {
         if (!filePath) return '#';
         if (/^(https?:\/\/|\/|\.\.\/)/i.test(filePath)) return filePath;
@@ -86,13 +50,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function renderDocuments(data) {
         const { user, documents } = data;
-
-        // Topbar user info
-        document.getElementById('topUserName').textContent = user.name;
-        document.getElementById('topUserRole').textContent = user.matric_number
-            ? `Student • ${user.matric_number}`
-            : 'Student';
-        userAvatarEl.textContent = getInitials(user.name);
 
         // Account status pill
         const accBadge = document.getElementById('accountStatusBadge');
@@ -132,7 +89,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (!doc) {
             statusEl.textContent = 'Not uploaded';
-            statusEl.className   = 'status-pill';
+            statusEl.className   = 'status-pill pending';
             boxEl.innerHTML      = '<span class="no-file-text">No document uploaded yet.</span>';
             return;
         }
@@ -158,14 +115,7 @@ document.addEventListener('DOMContentLoaded', () => {
         })
             .then(res => res.json())
             .then(data => {
-                if (data.status === 'unauthenticated') {
-                    window.location.href = data.redirect;
-                    return;
-                }
-                if (data.status === 'forbidden') {
-                    window.location.href = data.redirect || 'dashboard.php';
-                    return;
-                }
+                if (window.MyFKLabLayout && window.MyFKLabLayout.handleAuthRedirect(data)) return;
                 if (data.status !== 'success') {
                     showAlert(data.message || 'Unable to load documents.', 'error');
                     return;
@@ -206,19 +156,21 @@ document.addEventListener('DOMContentLoaded', () => {
                     submitBtn.disabled = false;
                     submitBtn.textContent = originalText;
 
+                    if (window.MyFKLabLayout && window.MyFKLabLayout.handleAuthRedirect(data)) return;
+
                     if (data.status === 'success') {
                         form.reset();
                         form.querySelector('.file-label-text').textContent = 'Choose PDF, JPG, or PNG file...';
                         showAlert(data.message || 'Document uploaded successfully.', 'success');
                         renderDocuments(data);
                     } else {
-                        showAlert(data.message || 'Failed to upload document.', 'error');
+                        showAlert(data.message || 'Upload failed. Please try again.', 'error');
                     }
                 })
                 .catch(() => {
                     submitBtn.disabled = false;
                     submitBtn.textContent = originalText;
-                    showAlert('Server error while uploading document.', 'error');
+                    showAlert('Network error while uploading document.', 'error');
                 });
         });
     });
