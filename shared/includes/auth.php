@@ -6,8 +6,7 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-// Relative path from any module subfolder (module1/, module2/, module3/, module4/)
-define('LOGIN_REDIRECT_URL', '../module1/login.php');
+define('LOGIN_REDIRECT_URL', '/MyFKLab/Module1/login.php');
 
 function jsonResponse(array $payload, int $statusCode = 200): void {
     http_response_code($statusCode);

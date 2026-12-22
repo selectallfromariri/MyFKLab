@@ -1,6 +1,6 @@
 <?php
 // shared/includes/sidebar.php
-// Role-based sidebar for MyFKLab (module1, module2, module3, module4)
+// Role-based sidebar for MyFKLab (Module1, ManageVenue, Module3, ManagePenalty)
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
@@ -33,78 +33,78 @@ $icons = [
 $navByRole = [
     'Student' => [
         'Overview' => [
-            ['key' => 'dashboard', 'label' => 'Dashboard', 'href' => '/MyFKLabCombine/module1/dashboard_student.php', 'icon' => 'dashboard'],
+            ['key' => 'dashboard', 'label' => 'Dashboard', 'href' => '/MyFKLab/Module1/dashboard_student.php', 'icon' => 'dashboard'],
         ],
         'Account' => [
-            ['key' => 'documents', 'label' => 'Verification documents', 'href' => '/MyFKLabCombine/module1/student_documents.php', 'icon' => 'doc'],
+            ['key' => 'documents', 'label' => 'Verification documents', 'href' => '/MyFKLab/Module1/student_documents.php', 'icon' => 'doc'],
         ],
         'Lab & Bookings' => [
-            ['key' => 'bookingnew', 'label' => 'Book a lab',  'href' => '/MyFKLabCombine/module2/bookingnew.php', 'icon' => 'plus'],
-            ['key' => 'bookingmy',  'label' => 'My Bookings', 'href' => '/MyFKLabCombine/module2/bookingmy.php', 'icon' => 'calendar'],
+            ['key' => 'bookingnew', 'label' => 'Book a lab',  'href' => '/MyFKLab/ManageVenue/bookingnew.php', 'icon' => 'plus'],
+            ['key' => 'bookingmy',  'label' => 'My Bookings', 'href' => '/MyFKLab/ManageVenue/bookingmy.php', 'icon' => 'calendar'],
         ],
         'Equipment' => [
-            ['key' => 'borrow_equipment', 'label' => 'Browse equipment', 'href' => '/MyFKLabCombine/module3/borrow_equipment.php', 'icon' => 'box'],
-            ['key' => 'my_borrowing',     'label' => 'My Borrowings',    'href' => '/MyFKLabCombine/module3/my_borrowing.php', 'icon' => 'list'],
+            ['key' => 'borrow_equipment', 'label' => 'Browse equipment', 'href' => '/MyFKLab/Module3/borrow_equipment.php', 'icon' => 'box'],
+            ['key' => 'my_borrowing',     'label' => 'My Borrowings',    'href' => '/MyFKLab/Module3/my_borrowing.php', 'icon' => 'list'],
         ],
         'Penalties' => [
-            ['key' => 'penaltymy', 'label' => 'My Penalties',           'href' => '/MyFKLabCombine/module4/penaltymy.php', 'icon' => 'alert'],
+            ['key' => 'penaltymy', 'label' => 'My Penalties',           'href' => '/MyFKLab/ManagePenalty/penaltymy.php', 'icon' => 'alert'],
         ]
     ],
 
     'Lab Technical Staff' => [
         'Overview' => [
-            ['key' => 'dashboard', 'label' => 'Dashboard', 'href' => '/MyFKLabCombine/module1/dashboard_lab_tech.php', 'icon' => 'dashboard'],
+            ['key' => 'dashboard', 'label' => 'Dashboard', 'href' => '/MyFKLab/Module1/dashboard_lab_tech.php', 'icon' => 'dashboard'],
         ],
         'Verification' => [
-            ['key' => 'verification', 'label' => 'Verification queue', 'href' => '/MyFKLabCombine/module1/document_verification.php', 'icon' => 'doc', 'badge_id' => 'sidebarPendingDocsBadge'],
+            ['key' => 'verification', 'label' => 'Verification queue', 'href' => '/MyFKLab/Module1/document_verification.php', 'icon' => 'doc', 'badge_id' => 'sidebarPendingDocsBadge'],
         ],
         'Equipment' => [
-            ['key' => 'equipment',          'label' => 'Equipment',     'href' => '/MyFKLabCombine/module1/equipment.php', 'icon' => 'box'],
+            ['key' => 'equipment',          'label' => 'Equipment',     'href' => '/MyFKLab/Module1/equipment.php', 'icon' => 'box'],
         ],
         'Equipment loans' => [
-            ['key' => 'borrowing_requests', 'label' => 'Borrowing requests',     'href' => '/MyFKLabCombine/module3/borrowing_summary.php', 'icon' => 'list'],
-            ['key' => 'scan_qr',            'label' => 'Scan QR',                'href' => '/MyFKLabCombine/module3/scan_qr.php', 'icon' => 'qr'],
-            ['key' => 'returns_inspection', 'label' => 'Returns and inspection', 'href' => '/MyFKLabCombine/module3/returns.php', 'icon' => 'check'],
-            ['key' => 'borrowing_list',     'label' => 'Borrowing list',         'href' => '/MyFKLabCombine/module3/borrowing_list.php', 'icon' => 'box'],
+            ['key' => 'borrowing_requests', 'label' => 'Borrowing requests',     'href' => '/MyFKLab/Module3/borrowing_summary.php', 'icon' => 'list'],
+            ['key' => 'scan_qr',            'label' => 'Scan QR',                'href' => '/MyFKLab/Module3/scan_qr.php', 'icon' => 'qr'],
+            ['key' => 'returns_inspection', 'label' => 'Returns and inspection', 'href' => '/MyFKLab/Module3/returns.php', 'icon' => 'check'],
+            ['key' => 'borrowing_list',     'label' => 'Borrowing list',         'href' => '/MyFKLab/Module3/borrowing_list.php', 'icon' => 'box'],
         ],
         'Penalties' => [
-            ['key' => 'penaltylist',  'label' => 'Penalty list',  'href' => '/MyFKLabCombine/module4/penaltylist.php', 'icon' => 'list'],
-            ['key' => 'penaltyissue', 'label' => 'Issue penalty', 'href' => '/MyFKLabCombine/module4/penaltyissue.php', 'icon' => 'alert'],
+            ['key' => 'penaltylist',  'label' => 'Penalty list',  'href' => '/MyFKLab/ManagePenalty/penaltylist.php', 'icon' => 'list'],
+            ['key' => 'penaltyissue', 'label' => 'Issue penalty', 'href' => '/MyFKLab/ManagePenalty/penaltyissue.php', 'icon' => 'alert'],
         ],
     ],
 
     'Lab Administrator' => [
         'Overview' => [
-            ['key' => 'dashboard', 'label' => 'Dashboard', 'href' => '/MyFKLabCombine/module1/dashboard_lab_admin.php', 'icon' => 'dashboard'],
+            ['key' => 'dashboard', 'label' => 'Dashboard', 'href' => '/MyFKLab/Module1/dashboard_lab_admin.php', 'icon' => 'dashboard'],
         ],
         'Equipment' => [
-            ['key' => 'equipment',           'label' => 'Equipment list',      'href' => '/MyFKLabCombine/module1/equipment.php', 'icon' => 'box'],
-            ['key' => 'equipment_approvals', 'label' => 'Equipment approvals', 'href' => '/MyFKLabCombine/module1/equipment_approvals.php', 'icon' => 'check', 'badge_id' => 'sidebarPendingEquipBadge'],
+            ['key' => 'equipment',           'label' => 'Equipment list',      'href' => '/MyFKLab/Module1/equipment.php', 'icon' => 'box'],
+            ['key' => 'equipment_approvals', 'label' => 'Equipment approvals', 'href' => '/MyFKLab/Module1/equipment_approvals.php', 'icon' => 'check', 'badge_id' => 'sidebarPendingEquipBadge'],
         ],
         'Lab booking' => [
-            ['key' => 'venuelist',       'label' => 'Lab venues',   'href' => '/MyFKLabCombine/module2/venuelist.php', 'icon' => 'pin'],
-            ['key' => 'workstationlist', 'label' => 'Workstations', 'href' => '/MyFKLabCombine/module2/workstationlist.php', 'icon' => 'monitor'],
-            ['key' => 'closurelist',     'label' => 'Closures',     'href' => '/MyFKLabCombine/module2/closurelist.php', 'icon' => 'slash'],
-            ['key' => 'bookinglist',     'label' => 'All bookings', 'href' => '/MyFKLabCombine/module2/bookinglist.php', 'icon' => 'calendar', 'badge_id' => 'sidebarPendingBookingsBadge'],
+            ['key' => 'venuelist',       'label' => 'Lab venues',   'href' => '/MyFKLab/ManageVenue/venuelist.php', 'icon' => 'pin'],
+            ['key' => 'workstationlist', 'label' => 'Workstations', 'href' => '/MyFKLab/ManageVenue/workstationlist.php', 'icon' => 'monitor'],
+            ['key' => 'closurelist',     'label' => 'Closures',     'href' => '/MyFKLab/ManageVenue/closurelist.php', 'icon' => 'slash'],
+            ['key' => 'bookinglist',     'label' => 'All bookings', 'href' => '/MyFKLab/ManageVenue/bookinglist.php', 'icon' => 'calendar', 'badge_id' => 'sidebarPendingBookingsBadge'],
         ],
         'Reports' => [
-            ['key' => 'penaltydboard', 'label' => 'Penalty statistics', 'href' => '/MyFKLabCombine/module4/penaltydboard.php', 'icon' => 'chart'],
+            ['key' => 'penaltydboard', 'label' => 'Penalty statistics', 'href' => '/MyFKLab/ManagePenalty/penaltydboard.php', 'icon' => 'chart'],
         ],
     ],
 
     'System Administrator' => [
         'Overview' => [
-            ['key' => 'dashboard', 'label' => 'Dashboard', 'href' => '/MyFKLabCombine/module1/dashboard_sys_admin.php', 'icon' => 'dashboard'],
+            ['key' => 'dashboard', 'label' => 'Dashboard', 'href' => '/MyFKLab/Module1/dashboard_sys_admin.php', 'icon' => 'dashboard'],
         ],
         'Account' => [
-            ['key' => 'users',   'label' => 'Users',      'href' => '/MyFKLabCombine/module1/user_management.php', 'icon' => 'users', 'badge_id' => 'sidebarPendingBadge'],
+            ['key' => 'users',   'label' => 'Users',      'href' => '/MyFKLab/Module1/user_management.php', 'icon' => 'users', 'badge_id' => 'sidebarPendingBadge'],
         ],
         'Equipment' => [
-            ['key' => 'equipment', 'label' => 'Equipment list', 'href' => '/MyFKLabCombine/module1/equipment.php', 'icon' => 'box'],
+            ['key' => 'equipment', 'label' => 'Equipment list', 'href' => '/MyFKLab/Module1/equipment.php', 'icon' => 'box'],
         ],
         'Penalties' => [
-            ['key' => 'penaltylist',  'label' => 'Penalty list',  'href' => '/MyFKLabCombine/module4/penaltylist.php', 'icon' => 'list'],
-            ['key' => 'penaltyissue', 'label' => 'Issue penalty', 'href' => '/MyFKLabCombine/module4/penaltyissue.php', 'icon' => 'alert'],
+            ['key' => 'penaltylist',  'label' => 'Penalty list',  'href' => '/MyFKLab/ManagePenalty/penaltylist.php', 'icon' => 'list'],
+            ['key' => 'penaltyissue', 'label' => 'Issue penalty', 'href' => '/MyFKLab/ManagePenalty/penaltyissue.php', 'icon' => 'alert'],
         ],
     ],
 ];
@@ -114,7 +114,7 @@ $menuGroups = $navByRole[$roleName] ?? $navByRole['Student'];
 ?>
 <aside class="sidebar">
     <div class="sidebar-brand">
-        <img src="/MyFKLabCombine/shared/assets/umpsa-logo.png" alt="UMPSA Logo" class="brand-logo-img">
+        <img src="/MyFKLab/shared/assets/umpsa-logo.png" alt="UMPSA Logo" class="brand-logo-img">
         <div>
             <span class="brand-title">MyFKLab</span>
             <span class="brand-sub">Faculty of Computing</span>
@@ -141,7 +141,7 @@ $menuGroups = $navByRole[$roleName] ?? $navByRole['Student'];
     </nav>
 
     <div class="sidebar-footer">
-        <a href="/MyFKLabCombine/module1/logout.php" class="nav-item logout-link" onclick="return confirm('Are you sure you want to log out?');">
+        <a href="/MyFKLab/Module1/logout.php" class="nav-item logout-link" onclick="return confirm('Are you sure you want to log out?');">
             <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <?= $icons['logout'] ?>
             </svg>

@@ -1,5 +1,5 @@
 <?php
-// module1/logout.php
+// Module1/logout.php
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
@@ -30,10 +30,10 @@ if (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQ
     header('Content-Type: application/json; charset=utf-8');
     echo json_encode([
         'status'   => 'success',
-        'redirect' => '/MyFKLabCombine/module1/login.php'
+        'redirect' => '/MyFKLab/Module1/login.php'
     ]);
     exit();
 }
 
-header('Location: /MyFKLabCombine/module1/login.php');
+header('Location: /MyFKLab/Module1/login.php');
 exit();
