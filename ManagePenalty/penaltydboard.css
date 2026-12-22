@@ -1,0 +1,93 @@
+/* Penalty Dashboard Page Styles */
+.filter-bar-card {
+    padding: 16px 22px;
+}
+
+.dashboard-filter-form {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+.filter-label-group strong {
+    display: block;
+    font-size: 0.9rem;
+    color: #111827;
+}
+
+.filter-label-group span {
+    display: block;
+    font-size: 0.76rem;
+    color: #6b7280;
+    margin-top: 2px;
+}
+
+.filter-inputs-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.date-field {
+    width: 150px;
+}
+
+.policy-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 28px;
+    list-style: none;
+    font-size: 0.84rem;
+    color: #374151;
+}
+
+.policy-list li {
+    position: relative;
+    padding-left: 16px;
+}
+
+.policy-list li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 7px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: #0b6e6e;
+}
+
+.charts-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+}
+
+.tables-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+}
+
+.chart-box {
+    position: relative;
+    height: 245px;
+    width: 100%;
+}
+
+@media (max-width: 1240px) {
+    .charts-grid-3 {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 1080px) {
+
+    .charts-grid-3,
+    .tables-grid {
+        grid-template-columns: 1fr;
+    }
+}

@@ -1,0 +1,420 @@
+/* module1/css/dashboard_lab_tech.css - Lab Technical Staff Dashboard */
+
+/* =========================================================
+   1. PAGE HEADER ROW
+   ========================================================= */
+.page-header-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.page-eyebrow {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.9px;
+    text-transform: uppercase;
+    color: #0b6e6e;
+    margin-bottom: 4px;
+}
+
+.page-heading {
+    font-size: 1.75rem;
+    font-weight: 600;
+    color: #111827;
+    letter-spacing: -0.4px;
+    margin-bottom: 4px;
+}
+
+.page-subtitle {
+    font-size: 0.86rem;
+    color: #6b7280;
+}
+
+.btn-gold-action {
+    background-color: #f4c44e;
+    color: #1f2937;
+    font-size: 0.84rem;
+    font-weight: 700;
+    padding: 10px 20px;
+    border-radius: 10px;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 0.2s, transform 0.15s;
+}
+
+.btn-gold-action:hover {
+    background-color: #eab538;
+    transform: translateY(-1px);
+}
+
+.tech-alert {
+    padding: 11px 16px;
+    border-radius: 10px;
+    font-size: 0.84rem;
+    font-weight: 500;
+}
+
+.tech-alert.success {
+    background-color: #ecfdf5;
+    color: #065f46;
+    border: 1px solid #a7f3d0;
+}
+
+.tech-alert.error {
+    background-color: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+}
+
+/* =========================================================
+   2. 5-COLUMN KPI ROW
+   ========================================================= */
+.kpi-grid-5 {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 14px;
+}
+
+.kpi-stat-card {
+    background-color: #ffffff;
+    border: 1px solid #e6eaed;
+    border-top: 3px solid #0b6e6e;
+    border-radius: 12px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+}
+
+.kpi-stat-card.accent-teal  { border-top-color: #0b6e6e; }
+.kpi-stat-card.accent-gold  { border-top-color: #f4c44e; }
+.kpi-stat-card.accent-blue  { border-top-color: #1e429f; }
+.kpi-stat-card.accent-green { border-top-color: #10b981; }
+.kpi-stat-card.accent-red   { border-top-color: #dc2626; }
+
+.kpi-label {
+    font-size: 0.74rem;
+    font-weight: 500;
+    color: #6b7280;
+    min-height: 20px;
+}
+
+.kpi-stat-card .kpi-value {
+    font-size: 1.7rem;
+    font-weight: 700;
+    color: #111827;
+    margin: 6px 0 4px 0;
+    letter-spacing: -0.5px;
+}
+
+.kpi-meta {
+    font-size: 0.72rem;
+    color: #9ca3af;
+}
+
+/* =========================================================
+   3. 3-COLUMN CHARTS ROW
+   ========================================================= */
+.charts-grid-3 {
+    display: grid;
+    grid-template-columns: 1.15fr 1.2fr 0.95fr;
+    gap: 16px;
+}
+
+.chart-box-sm {
+    position: relative;
+    height: 170px;
+    width: 100%;
+    margin-top: 8px;
+}
+
+.mini-legend-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 10px;
+    font-size: 0.72rem;
+    color: #6b7280;
+}
+
+.mini-legend-row span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+.donut-layout-sm {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 10px;
+}
+
+.donut-wrapper-sm {
+    position: relative;
+    width: 120px;
+    height: 120px;
+    flex-shrink: 0;
+}
+
+.donut-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+}
+
+.donut-center strong {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #111827;
+    line-height: 1.1;
+}
+
+.donut-center span {
+    font-size: 0.66rem;
+    color: #6b7280;
+}
+
+.donut-legend-sm {
+    list-style: none;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 0.75rem;
+}
+
+.donut-legend-sm li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #4b5563;
+}
+
+.legend-name {
+    flex: 1;
+}
+
+.donut-legend-sm strong {
+    color: #111827;
+    font-weight: 600;
+}
+
+.empty-inline {
+    font-size: 0.82rem;
+    color: #9ca3af;
+    padding: 36px 0;
+    text-align: center;
+}
+
+/* =========================================================
+   4. TABLES & ACTION BUTTONS
+   ========================================================= */
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.83rem;
+}
+
+.data-table thead th {
+    text-align: left;
+    background-color: #eaf4f4;
+    color: #0b6e6e;
+    font-size: 0.73rem;
+    font-weight: 600;
+    padding: 11px 14px;
+    border-bottom: 1px solid #d7eaea;
+}
+
+.data-table tbody td {
+    padding: 13px 14px;
+    border-bottom: 1px solid #f0f2f4;
+    color: #374151;
+    vertical-align: middle;
+}
+
+.data-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.empty-cell {
+    text-align: center;
+    color: #6b7280;
+    padding: 26px 14px !important;
+}
+
+.item-name {
+    font-weight: 600;
+    color: #111827;
+}
+
+.action-btn-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-approve,
+.btn-reject {
+    border: none;
+    border-radius: 7px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    padding: 6px 12px;
+    cursor: pointer;
+    transition: opacity 0.2s;
+}
+
+.btn-approve {
+    background-color: #e6f4f4;
+    color: #0b6e6e;
+}
+
+.btn-reject {
+    background-color: #fef2f2;
+    color: #dc2626;
+}
+
+.btn-approve:hover,
+.btn-reject:hover {
+    opacity: 0.82;
+}
+
+.status-pill.warning { background-color: #fef6df; color: #b78103; }
+.status-pill.warning::before { background-color: #b78103; }
+
+.status-pill.info { background-color: #eff6ff; color: #1d4ed8; }
+.status-pill.info::before { background-color: #1d4ed8; }
+
+.status-pill.active { background-color: #e6f4f4; color: #0b6e6e; }
+.status-pill.active::before { background-color: #0b6e6e; }
+
+.status-pill.neutral { background-color: #f3f4f6; color: #6b7280; }
+.status-pill.neutral::before { background-color: #9ca3af; }
+
+/* =========================================================
+   5. BOTTOM 2-COLUMN ROW
+   ========================================================= */
+.bottom-grid-tech {
+    display: grid;
+    grid-template-columns: 1.75fr 1fr;
+    gap: 16px;
+}
+
+.penalty-summary-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.penalty-stat-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 8px 0 18px 0;
+}
+
+.penalty-stat-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #f0f2f4;
+}
+
+.penalty-stat-row:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.ps-label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #1f2937;
+}
+
+.ps-sub {
+    display: block;
+    font-size: 0.72rem;
+    color: #9ca3af;
+    margin-top: 2px;
+}
+
+.ps-value {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: #111827;
+}
+
+.btn-gold-full {
+    display: block;
+    width: 100%;
+    text-align: center;
+    background-color: #f4c44e;
+    color: #1f2937;
+    font-size: 0.84rem;
+    font-weight: 700;
+    padding: 11px 16px;
+    border-radius: 10px;
+    text-decoration: none;
+    transition: background-color 0.2s;
+}
+
+.btn-gold-full:hover {
+    background-color: #eab538;
+}
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+@media (max-width: 1240px) {
+    .kpi-grid-5 {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .charts-grid-3 {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 900px) {
+    .bottom-grid-tech {
+        grid-template-columns: 1fr;
+    }
+
+    .kpi-grid-5 {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    .page-header-row {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .kpi-grid-5 {
+        grid-template-columns: 1fr;
+    }
+}

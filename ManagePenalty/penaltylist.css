@@ -1,0 +1,17 @@
+/* Penalty List Page Specific Styles */
+.points-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    background-color: #f3f4f6;
+    color: #374151;
+}
+
+.fine-amount {
+    font-weight: 700;
+    color: #111827;
+    font-variant-numeric: tabular-nums;
+}

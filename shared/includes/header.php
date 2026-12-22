@@ -1,58 +1,50 @@
 <?php
-/* =====================================================================
-   MyFKLab - header.php
-   Opens the page. Set these variables BEFORE including it:
+// shared/includes/header.php
+// Unified MyFKLab Topbar Header
 
-       $pageTitle   string        shown in the navbar and browser tab
-       $pageCss     string|array  optional, module CSS next to your page, e.g. 'venue.css'
-       $pageJs      string|array  optional, module JS next to your page, e.g. 'venue.js'
-       $pageLayout  'app' (default: sidebar + navbar)  or  'auth' (login/register card)
+$pageCrumb = $pageCrumb ?? 'Dashboard';
+$userName  = $_SESSION['name'] ?? ($admin['name'] ?? 'User');
+$userRole  = $_SESSION['role_name'] ?? ($admin['role_name'] ?? 'Account');
 
-   Pair it with footer.php at the bottom of the page.
-   ===================================================================== */
-
-require_once __DIR__ . '/auth.php';
-
-$pageTitle  = $pageTitle  ?? 'MyFKLab';
-$pageLayout = $pageLayout ?? 'app';
-$pageCss    = (array) ($pageCss ?? []);
-$pageJs     = (array) ($pageJs ?? []);
-
-if ($pageLayout === 'app') {
-    require_login();
+$cleaned = trim(preg_replace('/\(.*?\)/', '', $userName));
+$parts   = preg_split('/\s+/', $cleaned);
+if (!$parts || $parts[0] === '') {
+    $initials = 'FK';
+} elseif (count($parts) === 1) {
+    $initials = strtoupper(substr($parts[0], 0, 2));
+} else {
+    $initials = strtoupper(substr($parts[0], 0, 1) . substr(end($parts), 0, 1));
 }
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title><?= e($pageTitle) ?> | MyFKLab</title>
-  <link rel="icon" type="image/png" href="../shared/assets/ump-logo.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="../shared/css/global.css">
-  <link rel="stylesheet" href="../shared/css/layout.css">
-<?php foreach ($pageCss as $css): ?>
-  <link rel="stylesheet" href="<?= e($css) ?>">
-<?php endforeach; ?>
-</head>
-<?php if ($pageLayout === 'auth'): ?>
-<body class="auth">
-<main class="auth-wrap">
-  <section class="auth-card">
-    <img class="auth-logo" src="../shared/assets/ump-logo.png" alt="Universiti Malaysia Pahang Al-Sultan Abdullah">
-<?php else: ?>
-<body>
-<div class="app">
-<?php include __DIR__ . '/sidebar.php'; ?>
-  <div class="main">
-<?php include __DIR__ . '/navbar.php'; ?>
-    <main class="content" id="content">
-<?php foreach (take_flash() as $flash): ?>
-      <div class="alert alert-<?= e($flash['type']) ?>" role="<?= $flash['type'] === 'error' ? 'alert' : 'status' ?>">
-        <span><?= e($flash['message']) ?></span>
-        <button type="button" class="alert-close" aria-label="Dismiss message">&times;</button>
-      </div>
-<?php endforeach; ?>
-<?php endif; ?>
+<header class="topbar">
+    <span class="topbar-crumb"><?= htmlspecialchars($pageCrumb) ?></span>
+
+    <div class="user-menu-wrapper" id="userMenuWrapper">
+        <div class="user-profile-box">
+            <div class="user-text">
+                <span class="user-name" id="topUserName"><?= htmlspecialchars($userName) ?></span>
+                <span class="user-role-sub" id="topUserRole"><?= htmlspecialchars($userRole) ?></span>
+            </div>
+            <button type="button" class="user-avatar-btn" id="userAvatar" aria-haspopup="true" aria-expanded="false" title="Account menu"><?= htmlspecialchars($initials) ?></button>
+        </div>
+
+        <div class="user-dropdown" id="userDropdown" role="menu">
+            <a href="../module1/profile.php" class="dropdown-item" role="menuitem">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+                <span>Manage profile</span>
+            </a>
+            <div class="dropdown-divider"></div>
+            <button type="button" id="logoutBtn" class="dropdown-item danger" role="menuitem">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                    <polyline points="16 17 21 12 16 7"></polyline>
+                    <line x1="21" y1="12" x2="9" y2="12"></line>
+                </svg>
+                <span>Log out</span>
+            </button>
+        </div>
+    </div>
+</header>

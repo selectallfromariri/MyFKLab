@@ -1,0 +1,130 @@
+/* Penalty Details & QR Receipt Page Styles */
+.enforcement-text {
+    font-size: 1.35rem !important;
+    line-height: 1.3;
+}
+
+.details-grid {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr;
+    gap: 20px;
+    align-items: start;
+}
+
+.detail-info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px 20px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.detail-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.detail-label {
+    font-size: 0.74rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: #6b7280;
+}
+
+.detail-field strong {
+    font-size: 0.9rem;
+    color: #111827;
+    width: fit-content;
+}
+
+.remarks-box {
+    margin-top: 16px;
+    padding: 14px 16px;
+    background-color: #f8fafb;
+    border-radius: 10px;
+    border: 1px solid #eef2f5;
+}
+
+.remarks-box p {
+    margin-top: 6px;
+    font-size: 0.84rem;
+    color: #374151;
+    line-height: 1.5;
+}
+
+/* Printable QR Penalty Receipt (matches Module 1 equipment.css QR card) */
+.qr-tag-card {
+    border: 2px dashed #0b6e6e;
+    border-radius: 14px;
+    padding: 20px;
+    text-align: center;
+    background-color: #fbfdfd;
+}
+
+.qr-tag-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.76rem;
+    color: #0b6e6e;
+    border-bottom: 1px solid #e5e7eb;
+    padding-bottom: 8px;
+    margin-bottom: 16px;
+}
+
+.qr-canvas-box {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0 auto 12px auto;
+    min-height: 150px;
+}
+
+.qr-code-label {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #111827;
+    letter-spacing: 0.5px;
+}
+
+.qr-eq-name {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: #0b6e6e;
+    margin-top: 4px;
+}
+
+.qr-eq-meta {
+    font-size: 0.76rem;
+    color: #6b7280;
+    margin-top: 2px;
+}
+
+.receipt-actions {
+    margin-top: 16px;
+}
+
+@media print {
+    body * { visibility: hidden; }
+    #printableQrReceipt, #printableQrReceipt * { visibility: visible; }
+    #printableQrReceipt {
+        position: fixed;
+        left: 20px;
+        top: 20px;
+        width: 320px;
+    }
+}
+
+@media (max-width: 980px) {
+    .details-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .detail-info-grid {
+        grid-template-columns: 1fr;
+    }
+}

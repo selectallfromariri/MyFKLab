@@ -2,46 +2,235 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=
-    , initial-scale=1.0">
-    <title>Penalty List</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Penalty Details &amp; Receipt | MyFKLab - UMPSA Faculty of Computing</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../shared/css/layout.css">
+    <link rel="stylesheet" href="penaltydetails.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
 <body>
-    <div>
-        <img src="#">imgs
-        <h2>MyFKLab System</h2>
-        <p>name</p>
-        <p>role</p>
-        <a href="#">Log out</a>
-    </div>
-    <div>
-        <a href="#">Penalty Dashboard</a>
-        <a href="#">Penalty List</a>
-    </div>
-
-    <main>
-        <div>
-            <h2>Demerit Summary</h2>
-            <div>
-                <h3>Total demerit points</h3>
-                <h3>Current enforcement</h3>
-                <h3>End date</h3>
+    <div class="app-layout">
+        <!-- Left Sticky Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <img src="../shared/assets/umpsa-logo.png" alt="UMPSA Logo" class="brand-logo-img">
+                <div>
+                    <span class="brand-title">MyFKLab</span>
+                    <span class="brand-sub">Faculty of Computing</span>
+                </div>
             </div>
+            <div class="brand-gold-bar"></div>
+
+            <nav class="sidebar-nav" id="sidebarNav">
+                <div class="nav-group-label">Overview</div>
+                <a href="penaltydboard.html" class="nav-item">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                        <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                        <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+                        <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                    </svg>
+                    <span>Penalty Dashboard</span>
+                </a>
+
+                <div class="nav-group-label">Penalty Management</div>
+                <a href="penaltylist.html" class="nav-item">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                    </svg>
+                    <span>Penalty List</span>
+                </a>
+                <a href="penaltyissue.html" class="nav-item">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="8" x2="12" y2="16"></line>
+                        <line x1="8" y1="12" x2="16" y2="12"></line>
+                    </svg>
+                    <span>Issue Penalty</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="main-wrapper">
+            <header class="topbar">
+                <span class="topbar-crumb">Penalty details &amp; QR receipt</span>
+
+                <div class="user-menu-wrapper" id="userMenuWrapper">
+                    <div class="user-profile-box">
+                        <div class="user-text">
+                            <span class="user-name" id="topUserName">Loading...</span>
+                            <span class="user-role-sub" id="topUserRole">Role</span>
+                        </div>
+                        <button type="button" class="user-avatar-btn" id="userAvatar" aria-haspopup="true" aria-expanded="false" title="Account menu">FK</button>
+                    </div>
+
+                    <div class="user-dropdown" id="userDropdown" role="menu">
+                        <a href="penaltydboard.html" class="dropdown-item" role="menuitem">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                                <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                                <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+                                <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                            </svg>
+                            <span>Penalty Dashboard</span>
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <button type="button" id="logoutBtn" class="dropdown-item danger" role="menuitem">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                                <polyline points="16 17 21 12 16 7"></polyline>
+                                <line x1="21" y1="12" x2="9" y2="12"></line>
+                            </svg>
+                            <span>Log out</span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <main class="content-area">
+                <!-- Page Header -->
+                <div class="page-header-row">
+                    <div>
+                        <span class="portal-eyebrow">PENALTY RECORD &amp; VERIFICATION</span>
+                        <h1 id="detailHeading">Penalty details</h1>
+                        <p>Review demerit enforcement status, fine breakdown, and print the official QR penalty receipt.</p>
+                    </div>
+                    <div class="header-btn-group">
+                        <a href="penaltylist.html" class="btn-secondary" id="backToListBtn">&larr; Back to list</a>
+                        <button type="button" class="btn-teal" id="markPaidBtn" style="display:none;">Mark as Paid</button>
+                        <a href="penaltyissue.html" class="btn-gold" id="editPenaltyLink" style="display:none;">Edit Penalty</a>
+                        <button type="button" class="btn-danger-soft" id="deletePenaltyBtn" style="display:none;">Delete Penalty</button>
+                    </div>
+                </div>
+
+                <!-- Feedback Banner -->
+                <div class="alert-banner" id="alertBanner" role="alert"></div>
+
+                <!-- Demerit Summary KPI Row -->
+                <section class="kpi-grid-3">
+                    <div class="kpi-card accent-teal">
+                        <span class="kpi-label">Total demerit points</span>
+                        <strong class="kpi-value" id="detailTotalPoints">0 pts</strong>
+                        <span class="kpi-meta">Cumulative student demerit score</span>
+                    </div>
+
+                    <div class="kpi-card accent-gold">
+                        <span class="kpi-label">Current enforcement</span>
+                        <strong class="kpi-value enforcement-text" id="detailEnforcement">—</strong>
+                        <span class="kpi-meta">Active disciplinary action</span>
+                    </div>
+
+                    <div class="kpi-card accent-teal">
+                        <span class="kpi-label">End date</span>
+                        <strong class="kpi-value" id="detailEndDate">—</strong>
+                        <span class="kpi-meta">Enforcement expiration date</span>
+                    </div>
+                </section>
+
+                <!-- 2-Column Details + QR Receipt -->
+                <div class="details-grid">
+                    <!-- Left: Penalty Information -->
+                    <section class="panel-card">
+                        <div class="panel-header">
+                            <div>
+                                <h3>Penalty breakdown</h3>
+                                <p class="panel-sub">Official violation and fine settlement record</p>
+                            </div>
+                            <span class="status-pill unpaid" id="detailStatusPill">Loading</span>
+                        </div>
+
+                        <div class="detail-info-grid">
+                            <div class="detail-field">
+                                <span class="detail-label">Penalty ID</span>
+                                <strong class="serial-badge" id="detailId">—</strong>
+                            </div>
+                            <div class="detail-field">
+                                <span class="detail-label">Student name &amp; matric</span>
+                                <strong id="detailStudent">—</strong>
+                            </div>
+                            <div class="detail-field">
+                                <span class="detail-label">Violation type</span>
+                                <strong id="detailViolation">—</strong>
+                            </div>
+                            <div class="detail-field">
+                                <span class="detail-label">Borrowed equipment</span>
+                                <strong id="detailBorrowing">—</strong>
+                            </div>
+                            <div class="detail-field">
+                                <span class="detail-label">Demerit points added</span>
+                                <strong id="detailPoints">—</strong>
+                            </div>
+                            <div class="detail-field">
+                                <span class="detail-label">Fine amount</span>
+                                <strong id="detailFine">—</strong>
+                            </div>
+                            <div class="detail-field">
+                                <span class="detail-label">Issued at</span>
+                                <strong id="detailIssuedAt">—</strong>
+                            </div>
+                            <div class="detail-field">
+                                <span class="detail-label">Payment due date</span>
+                                <strong id="detailDueDate">—</strong>
+                            </div>
+                            <div class="detail-field">
+                                <span class="detail-label">Issued by</span>
+                                <strong id="detailIssuer">—</strong>
+                            </div>
+                        </div>
+
+                        <div class="remarks-box">
+                            <span class="detail-label">Remarks</span>
+                            <p id="detailRemarks">Loading remarks...</p>
+                        </div>
+                    </section>
+
+                    <!-- Right: QR Penalty Receipt Card -->
+                    <aside class="panel-card">
+                        <div class="panel-header">
+                            <div>
+                                <h3>QR penalty receipt</h3>
+                                <p class="panel-sub">Scan to verify violation, fine amount &amp; payment due date</p>
+                            </div>
+                        </div>
+
+                        <div class="qr-tag-card" id="printableQrReceipt">
+                            <div class="qr-tag-header">
+                                <strong>MyFKLab &bull; UMPSA</strong>
+                                <span>Penalty Receipt</span>
+                            </div>
+                            <div id="qrReceiptCanvas" class="qr-canvas-box"></div>
+                            <div class="qr-code-label" id="qrReceiptCode">—</div>
+                            <div class="qr-eq-name" id="qrStudentDisplay">Loading...</div>
+                            <div class="qr-eq-meta" id="qrViolationDisplay">—</div>
+                            <div class="qr-eq-meta" id="qrMetaDisplay">—</div>
+                        </div>
+
+                        <div class="receipt-actions">
+                            <button type="button" class="btn-teal" id="printReceiptBtn" style="width:100%;">Print receipt</button>
+                        </div>
+                    </aside>
+                </div>
+            </main>
         </div>
 
-        <div>
-            <h2>QR Penalty Receipt</h2>
-            <img src="#">imgs</img>
-            <button>Print receipt</button>
+        <!-- Floating Help Button -->
+        <div class="help-widget">
+            <div class="help-tooltip" id="helpTooltip" role="tooltip">
+                <strong>Penalty Details</strong>
+                <p>Verify the student's demerit summary, mark settled fines as paid, or print the QR penalty receipt for record keeping.</p>
+            </div>
+            <button type="button" class="help-fab" id="helpFab" aria-label="Penalty details help">?</button>
         </div>
+    </div>
 
-        <div>
-            <button>Mark as Paid</button>
-            <a href="#">Edit Penalty</a>
-            <button>Delete Penalty</button>
-        </div>
-
-        </form>
-        </main>
+    <script src="../shared/js/layout.js"></script>
+    <script src="penaltydetails.js"></script>
 </body>
 </html>

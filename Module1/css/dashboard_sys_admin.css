@@ -1,0 +1,396 @@
+/* module1/css/dashboard_sys_admin.css - System Administrator Dashboard */
+
+/* =========================================================
+   1. PAGE HEADER
+   ========================================================= */
+.page-header-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.page-eyebrow {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.9px;
+    text-transform: uppercase;
+    color: #0b6e6e;
+    margin-bottom: 4px;
+}
+
+.page-heading {
+    font-size: 1.75rem;
+    font-weight: 600;
+    color: #111827;
+    letter-spacing: -0.4px;
+    margin-bottom: 4px;
+}
+
+.page-subtitle {
+    font-size: 0.86rem;
+    color: #6b7280;
+}
+
+/* =========================================================
+   2. 4-COLUMN KPI ROW
+   ========================================================= */
+.kpi-grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+}
+
+.kpi-stat-card {
+    background-color: #ffffff;
+    border: 1px solid #e6eaed;
+    border-top: 3px solid #0b6e6e;
+    border-radius: 12px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+}
+
+.kpi-stat-card.accent-gold { border-top-color: #f4c44e; }
+.kpi-stat-card.accent-teal { border-top-color: #0b6e6e; }
+.kpi-stat-card.accent-blue { border-top-color: #1e429f; }
+.kpi-stat-card.accent-gray { border-top-color: #6b7280; }
+
+.kpi-label {
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: #6b7280;
+}
+
+.kpi-stat-card .kpi-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: #111827;
+    margin: 6px 0 4px 0;
+    letter-spacing: -0.5px;
+}
+
+.kpi-meta {
+    font-size: 0.72rem;
+    color: #9ca3af;
+}
+
+/* =========================================================
+   3. ACCOUNTS AWAITING VERIFICATION TABLE
+   ========================================================= */
+.btn-view-all {
+    background-color: #eaf4f4;
+    color: #0b6e6e;
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 7px 14px;
+    border-radius: 8px;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 0.2s;
+}
+
+.btn-view-all:hover {
+    background-color: #d6ebeb;
+}
+
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.84rem;
+}
+
+.data-table thead th {
+    text-align: left;
+    background-color: #eaf4f4;
+    color: #0b6e6e;
+    font-size: 0.74rem;
+    font-weight: 600;
+    padding: 11px 14px;
+    border-bottom: 1px solid #d7eaea;
+}
+
+.data-table tbody td {
+    padding: 14px;
+    border-bottom: 1px solid #f0f2f4;
+    color: #374151;
+    vertical-align: middle;
+}
+
+.data-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.empty-cell {
+    text-align: center;
+    color: #6b7280;
+    padding: 26px 14px !important;
+}
+
+.item-name {
+    font-weight: 600;
+    color: #111827;
+}
+
+.btn-review-pill {
+    display: inline-block;
+    background-color: #eaf4f4;
+    color: #0b6e6e;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 7px;
+    text-decoration: none;
+    transition: background-color 0.2s;
+}
+
+.btn-review-pill:hover {
+    background-color: #d6ebeb;
+}
+
+/* =========================================================
+   4. 2-COLUMN CHARTS ROW
+   ========================================================= */
+.charts-grid-admin {
+    display: grid;
+    grid-template-columns: 1fr 1.45fr;
+    gap: 18px;
+}
+
+.donut-layout-admin {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    margin-top: 10px;
+}
+
+.donut-wrapper-admin {
+    position: relative;
+    width: 150px;
+    height: 150px;
+    flex-shrink: 0;
+}
+
+.donut-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+}
+
+.donut-center strong {
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: #111827;
+    line-height: 1.1;
+}
+
+.donut-center span {
+    font-size: 0.7rem;
+    color: #6b7280;
+}
+
+.donut-legend-admin {
+    list-style: none;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 0.8rem;
+}
+
+.donut-legend-admin li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #4b5563;
+}
+
+.dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.legend-name {
+    flex: 1;
+}
+
+.donut-legend-admin strong {
+    color: #111827;
+    font-weight: 600;
+}
+
+.chart-box-admin {
+    position: relative;
+    height: 190px;
+    width: 100%;
+    margin-top: 8px;
+}
+
+.empty-inline {
+    font-size: 0.84rem;
+    color: #9ca3af;
+    text-align: center;
+    padding: 40px 0;
+}
+
+.empty-inline-left {
+    font-size: 0.84rem;
+    color: #6b7280;
+    padding: 16px 0;
+}
+
+/* =========================================================
+   5. BOTTOM 2-COLUMN ROW: ACTIVE ENFORCEMENT + QUICK LINKS
+   ========================================================= */
+.bottom-grid-admin {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: 18px;
+}
+
+.enforcement-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.enforcement-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 14px;
+    background-color: #f9fbfb;
+    border: 1px solid #e6eaed;
+    border-radius: 11px;
+}
+
+.enf-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background-color: #1e429f;
+    color: #ffffff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.enf-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.enf-info strong {
+    display: block;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #111827;
+}
+
+.enf-info span {
+    display: block;
+    font-size: 0.74rem;
+    color: #6b7280;
+    margin-top: 2px;
+}
+
+.enf-date {
+    text-align: right;
+    flex-shrink: 0;
+}
+
+.enf-date-label {
+    display: block;
+    font-size: 0.68rem;
+    color: #9ca3af;
+}
+
+.enf-date strong {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #374151;
+}
+
+/* Quick Links */
+.quick-links-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.quick-link-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 4px;
+    border-bottom: 1px solid #f0f2f4;
+    text-decoration: none;
+    transition: background-color 0.15s;
+}
+
+.quick-link-row:last-child {
+    border-bottom: none;
+}
+
+.quick-link-row:hover strong {
+    color: #0b6e6e;
+}
+
+.quick-link-row strong {
+    display: block;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #111827;
+    margin-bottom: 2px;
+}
+
+.quick-link-row span {
+    display: block;
+    font-size: 0.74rem;
+    color: #6b7280;
+}
+
+.ql-arrow {
+    font-size: 1rem;
+    color: #9ca3af;
+}
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+@media (max-width: 1180px) {
+    .kpi-grid-4 {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .charts-grid-admin,
+    .bottom-grid-admin {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 640px) {
+    .kpi-grid-4 {
+        grid-template-columns: 1fr;
+    }
+
+    .donut-layout-admin {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
