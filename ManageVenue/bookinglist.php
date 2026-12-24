@@ -4,6 +4,7 @@
  * auth.php loads db.php, which gives us $conn (mysqli) and e().
  */
 require_once __DIR__ . '/../shared/includes/auth.php';
+require_role(['Lab Administrator', 'System Administrator']);
 
 /* ---------- helpers ---------- */
 function bookingCode(int $id): string { return 'BK-' . str_pad((string)$id, 3, '0', STR_PAD_LEFT); }
@@ -135,9 +136,9 @@ $activePage = 'bookinglist';
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../shared/css/global.css">
-    <link rel="stylesheet" href="../shared/css/layout.css">
-    <link rel="stylesheet" href="venue.css">
+    <link rel="stylesheet" href="../shared/css/global.css?v=5">
+    <link rel="stylesheet" href="../shared/css/layout.css?v=5">
+    <link rel="stylesheet" href="venue.css?v=5">
 </head>
 <body>
 <div class="app">
@@ -330,6 +331,7 @@ $activePage = 'bookinglist';
     </form>
 </dialog>
 
+<script src="/MyFKLab/shared/js/layout.js?v=5"></script>
 <script src="venue.js"></script>
 </body>
 </html>

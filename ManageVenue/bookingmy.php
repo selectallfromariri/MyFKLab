@@ -3,6 +3,7 @@
  * ManageVenue/bookingmy.php - Student/Staff "My bookings" (QR pass + check-in/out + cancel)
  */
 require_once __DIR__ . '/../shared/includes/auth.php';
+requireAuth();
 
 /* ---------- helpers ---------- */
 function bmFetchAll(mysqli $conn, string $sql, string $types = '', array $params = []): array {

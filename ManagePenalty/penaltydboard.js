@@ -19,6 +19,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function loadDashboard() {
         const params = new URLSearchParams();
+        params.set('ajax', '1');
         params.set('range', rangeSelect.value);
         if (rangeSelect.value === 'custom' && fromInput.value && toInput.value) {
             params.set('from', fromInput.value);
@@ -84,7 +85,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             const statusClass = (item.display_status || 'Unpaid').toLowerCase();
                             return `
                                 <tr>
-                                    <td><a href="penaltydetails.html?id=${item.penalty_id}" class="serial-badge" style="text-decoration:none;">${escapeHtml(code)}</a></td>
+                                    <td><a href="penaltydetails.php?id=${item.penalty_id}" class="serial-badge" style="text-decoration:none;">${escapeHtml(code)}</a></td>
                                     <td>
                                         <span class="cell-primary">${escapeHtml(item.student_name)}</span>
                                         <span class="cell-secondary">${escapeHtml(item.matric_number || 'No matric')}</span>

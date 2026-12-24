@@ -6,11 +6,10 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-$activePage = $activePage ?? 'dashboard';
-$roleName   = $_SESSION['role_name'] ?? 'Student';
+$_activeNavKey = $activePage ?? 'dashboard';
+$_navRoleName  = $_SESSION['role_name'] ?? 'Student';
 
-// Shared SVG icons
-$icons = [
+$_navIcons = [
     'dashboard' => '<rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect>',
     'user'      => '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle>',
     'calendar'  => '<rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line>',
@@ -29,8 +28,7 @@ $icons = [
     'logout'    => '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line>',
 ];
 
-// Navigation menus per role (preserving your actual module filenames)
-$navByRole = [
+$_navByRole = [
     'Student' => [
         'Overview' => [
             ['key' => 'dashboard', 'label' => 'Dashboard', 'href' => '/MyFKLab/Module1/dashboard_student.php', 'icon' => 'dashboard'],
@@ -40,15 +38,16 @@ $navByRole = [
         ],
         'Lab & Bookings' => [
             ['key' => 'bookingnew', 'label' => 'Book a lab',  'href' => '/MyFKLab/ManageVenue/bookingnew.php', 'icon' => 'plus'],
-            ['key' => 'bookingmy',  'label' => 'My Bookings', 'href' => '/MyFKLab/ManageVenue/bookingmy.php', 'icon' => 'calendar'],
+            ['key' => 'bookingmy',  'label' => 'My bookings', 'href' => '/MyFKLab/ManageVenue/bookingmy.php', 'icon' => 'calendar'],
         ],
         'Equipment' => [
-            ['key' => 'borrow_equipment', 'label' => 'Browse equipment', 'href' => '/MyFKLab/Module3/borrow_equipment.php', 'icon' => 'box'],
-            ['key' => 'my_borrowing',     'label' => 'My Borrowings',    'href' => '/MyFKLab/Module3/my_borrowing.php', 'icon' => 'list'],
+            ['key' => 'borrow_equipment',  'label' => 'Browse equipment',  'href' => '/MyFKLab/Module3/borrow_equipment.php', 'icon' => 'box'],
+            ['key' => 'my_borrowing',      'label' => 'My borrowings',     'href' => '/MyFKLab/Module3/my_borrowing.php', 'icon' => 'list'],
+            ['key' => 'borrowing_summary', 'label' => 'Borrowing summary', 'href' => '/MyFKLab/Module3/borrowing_summary.php', 'icon' => 'chart'],
         ],
         'Penalties' => [
-            ['key' => 'penaltymy', 'label' => 'My Penalties',           'href' => '/MyFKLab/ManagePenalty/penaltymy.php', 'icon' => 'alert'],
-        ]
+            ['key' => 'penaltymy', 'label' => 'My penalties', 'href' => '/MyFKLab/ManagePenalty/penaltymy.php', 'icon' => 'alert'],
+        ],
     ],
 
     'Lab Technical Staff' => [
@@ -59,17 +58,18 @@ $navByRole = [
             ['key' => 'verification', 'label' => 'Verification queue', 'href' => '/MyFKLab/Module1/document_verification.php', 'icon' => 'doc', 'badge_id' => 'sidebarPendingDocsBadge'],
         ],
         'Equipment' => [
-            ['key' => 'equipment',          'label' => 'Equipment',     'href' => '/MyFKLab/Module1/equipment.php', 'icon' => 'box'],
+            ['key' => 'equipment', 'label' => 'Equipment', 'href' => '/MyFKLab/Module1/equipment.php', 'icon' => 'box'],
         ],
         'Equipment loans' => [
-            ['key' => 'borrowing_requests', 'label' => 'Borrowing requests',     'href' => '/MyFKLab/Module3/borrowing_summary.php', 'icon' => 'list'],
-            ['key' => 'scan_qr',            'label' => 'Scan QR',                'href' => '/MyFKLab/Module3/scan_qr.php', 'icon' => 'qr'],
-            ['key' => 'returns_inspection', 'label' => 'Returns and inspection', 'href' => '/MyFKLab/Module3/returns.php', 'icon' => 'check'],
-            ['key' => 'borrowing_list',     'label' => 'Borrowing list',         'href' => '/MyFKLab/Module3/borrowing_list.php', 'icon' => 'box'],
+            ['key' => 'borrowing_requests', 'label' => 'Borrowing requests',     'href' => '/MyFKLab/Module3/staff_requests.php', 'icon' => 'list'],
+            ['key' => 'scan_qr',            'label' => 'Scan QR',                'href' => '/MyFKLab/Module3/staff_returns.php#qrLookup', 'icon' => 'qr'],
+            ['key' => 'returns_inspection', 'label' => 'Returns and inspection', 'href' => '/MyFKLab/Module3/staff_returns.php', 'icon' => 'check'],
+            ['key' => 'borrowing_list',     'label' => 'Borrowing list',         'href' => '/MyFKLab/Module3/staff_requests.php?view=all', 'icon' => 'box'],
         ],
         'Penalties' => [
-            ['key' => 'penaltylist',  'label' => 'Penalty list',  'href' => '/MyFKLab/ManagePenalty/penaltylist.php', 'icon' => 'list'],
-            ['key' => 'penaltyissue', 'label' => 'Issue penalty', 'href' => '/MyFKLab/ManagePenalty/penaltyissue.php', 'icon' => 'alert'],
+            ['key' => 'penaltydboard', 'label' => 'Penalty dashboard', 'href' => '/MyFKLab/ManagePenalty/penaltydboard.php', 'icon' => 'chart'],
+            ['key' => 'penaltylist',   'label' => 'Penalty list',      'href' => '/MyFKLab/ManagePenalty/penaltylist.php', 'icon' => 'list'],
+            ['key' => 'penaltyissue',  'label' => 'Issue penalty',     'href' => '/MyFKLab/ManagePenalty/penaltyissue.php', 'icon' => 'plus'],
         ],
     ],
 
@@ -87,8 +87,10 @@ $navByRole = [
             ['key' => 'closurelist',     'label' => 'Closures',     'href' => '/MyFKLab/ManageVenue/closurelist.php', 'icon' => 'slash'],
             ['key' => 'bookinglist',     'label' => 'All bookings', 'href' => '/MyFKLab/ManageVenue/bookinglist.php', 'icon' => 'calendar', 'badge_id' => 'sidebarPendingBookingsBadge'],
         ],
-        'Reports' => [
-            ['key' => 'penaltydboard', 'label' => 'Penalty statistics', 'href' => '/MyFKLab/ManagePenalty/penaltydboard.php', 'icon' => 'chart'],
+        'Penalties' => [
+            ['key' => 'penaltydboard', 'label' => 'Penalty dashboard', 'href' => '/MyFKLab/ManagePenalty/penaltydboard.php', 'icon' => 'chart'],
+            ['key' => 'penaltylist',   'label' => 'Penalty list',      'href' => '/MyFKLab/ManagePenalty/penaltylist.php', 'icon' => 'list'],
+            ['key' => 'penaltyissue',  'label' => 'Issue penalty',     'href' => '/MyFKLab/ManagePenalty/penaltyissue.php', 'icon' => 'plus'],
         ],
     ],
 
@@ -97,20 +99,20 @@ $navByRole = [
             ['key' => 'dashboard', 'label' => 'Dashboard', 'href' => '/MyFKLab/Module1/dashboard_sys_admin.php', 'icon' => 'dashboard'],
         ],
         'Account' => [
-            ['key' => 'users',   'label' => 'Users',      'href' => '/MyFKLab/Module1/user_management.php', 'icon' => 'users', 'badge_id' => 'sidebarPendingBadge'],
+            ['key' => 'users', 'label' => 'Users', 'href' => '/MyFKLab/Module1/user_management.php', 'icon' => 'users', 'badge_id' => 'sidebarPendingBadge'],
         ],
         'Equipment' => [
             ['key' => 'equipment', 'label' => 'Equipment list', 'href' => '/MyFKLab/Module1/equipment.php', 'icon' => 'box'],
         ],
         'Penalties' => [
-            ['key' => 'penaltylist',  'label' => 'Penalty list',  'href' => '/MyFKLab/ManagePenalty/penaltylist.php', 'icon' => 'list'],
-            ['key' => 'penaltyissue', 'label' => 'Issue penalty', 'href' => '/MyFKLab/ManagePenalty/penaltyissue.php', 'icon' => 'alert'],
+            ['key' => 'penaltydboard', 'label' => 'Penalty dashboard', 'href' => '/MyFKLab/ManagePenalty/penaltydboard.php', 'icon' => 'chart'],
+            ['key' => 'penaltylist',   'label' => 'Penalty list',      'href' => '/MyFKLab/ManagePenalty/penaltylist.php', 'icon' => 'list'],
+            ['key' => 'penaltyissue',  'label' => 'Issue penalty',     'href' => '/MyFKLab/ManagePenalty/penaltyissue.php', 'icon' => 'plus'],
         ],
     ],
 ];
 
-// Fallback to Student menu if role isn't matched
-$menuGroups = $navByRole[$roleName] ?? $navByRole['Student'];
+$_menuGroups = $_navByRole[$_navRoleName] ?? $_navByRole['Student'];
 ?>
 <aside class="sidebar">
     <div class="sidebar-brand">
@@ -123,17 +125,17 @@ $menuGroups = $navByRole[$roleName] ?? $navByRole['Student'];
     <div class="brand-gold-bar"></div>
 
     <nav class="sidebar-nav" id="sidebarNav">
-        <?php foreach ($menuGroups as $groupLabel => $items): ?>
-            <div class="nav-group-label"><?= htmlspecialchars($groupLabel) ?></div>
-            <?php foreach ($items as $item): ?>
-                <a href="<?= htmlspecialchars($item['href']) ?>"
-                   class="nav-item <?= $activePage === $item['key'] ? 'active' : '' ?>">
+        <?php foreach ($_menuGroups as $_groupLabel => $_navItems): ?>
+            <div class="nav-group-label"><?= htmlspecialchars($_groupLabel) ?></div>
+            <?php foreach ($_navItems as $_navItem): ?>
+                <a href="<?= htmlspecialchars($_navItem['href']) ?>"
+                   class="nav-item <?= $_activeNavKey === $_navItem['key'] ? 'active' : '' ?>">
                     <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <?= $icons[$item['icon']] ?? $icons['dashboard'] ?>
+                        <?= $_navIcons[$_navItem['icon']] ?? $_navIcons['dashboard'] ?>
                     </svg>
-                    <span><?= htmlspecialchars($item['label']) ?></span>
-                    <?php if (!empty($item['badge_id'])): ?>
-                        <span class="nav-badge" id="<?= htmlspecialchars($item['badge_id']) ?>" style="display:none;">0</span>
+                    <span><?= htmlspecialchars($_navItem['label']) ?></span>
+                    <?php if (!empty($_navItem['badge_id'])): ?>
+                        <span class="nav-badge" id="<?= htmlspecialchars($_navItem['badge_id']) ?>" style="display:none;">0</span>
                     <?php endif; ?>
                 </a>
             <?php endforeach; ?>
@@ -143,7 +145,7 @@ $menuGroups = $navByRole[$roleName] ?? $navByRole['Student'];
     <div class="sidebar-footer">
         <a href="/MyFKLab/Module1/logout.php" class="nav-item logout-link" onclick="return confirm('Are you sure you want to log out?');">
             <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <?= $icons['logout'] ?>
+                <?= $_navIcons['logout'] ?>
             </svg>
             <span>Log out</span>
         </a>

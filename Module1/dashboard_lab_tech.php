@@ -582,8 +582,8 @@ if (tableExists($pdo, 'student_enforcement')) {
                         </div>
 
                         <div style="display:flex; gap:10px; margin-top:12px;">
-                            <a href="../module4/penaltylist.php" class="btn-secondary" style="flex:1; text-align:center;">View list</a>
-                            <a href="../module4/penaltyissue.php" class="btn-gold-full" style="flex:1; text-align:center;">Issue penalty</a>
+                            <a href="../ManagePenalty/penaltylist.php" class="btn-secondary" style="flex:1; text-align:center;">View list</a>
+                            <a href="../ManagePenalty/penaltyissue.php" class="btn-gold-full" style="flex:1; text-align:center;">Issue penalty</a>
                         </div>
                     </div>
                 </section>

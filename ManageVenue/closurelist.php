@@ -3,6 +3,7 @@
  * ManageVenue/closurelist.php - Single-file Lab Closures (List + Calendar + Create/Edit Modal + Delete)
  */
 require_once __DIR__ . '/../shared/includes/auth.php';
+requireAuth();
 
 /* ---------- helpers ---------- */
 function clFetchAll(mysqli $conn, string $sql, string $types = '', array $params = []): array {

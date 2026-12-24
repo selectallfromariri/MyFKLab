@@ -3,6 +3,7 @@
  * ManageVenue/bookingnew.php - Student/Staff Lab Slot Booking (3-step card UI + workstation options + clash check)
  */
 require_once __DIR__ . '/../shared/includes/auth.php';
+requireAuth();
 
 /* ---------- helpers ---------- */
 function bnFetchAll(mysqli $conn, string $sql, string $types = '', array $params = []): array {

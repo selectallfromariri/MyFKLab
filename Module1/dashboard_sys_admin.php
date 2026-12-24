@@ -236,7 +236,7 @@ $totalRoleUsers = array_sum(array_column($usersByRole, 'total'));
                             <h3>Accounts awaiting verification</h3>
                             <p class="panel-sub">Review identity and programme documents</p>
                         </div>
-                        <a href="verification_queue.php" class="btn-view-all">View all</a>
+                        <a href="document_verification.php" class="btn-view-all">View all</a>
                     </div>
 
                     <div class="table-responsive">
@@ -265,7 +265,7 @@ $totalRoleUsers = array_sum(array_column($usersByRole, 'total'));
                                         <td><?= htmlspecialchars($acc['documents']) ?></td>
                                         <td><?= !empty($acc['created_at']) ? date('j M Y', strtotime($acc['created_at'])) : '—' ?></td>
                                         <td>
-                                            <a href="verification_queue.php?user_id=<?= (int)$acc['user_id'] ?>" class="btn-review-pill">Review</a>
+                                            <a href="document_verification.php?user_id=<?= (int)$acc['user_id'] ?>" class="btn-review-pill">Review</a>
                                         </td>
                                     </tr>
                                     <?php endforeach; ?>
@@ -370,7 +370,7 @@ $totalRoleUsers = array_sum(array_column($usersByRole, 'total'));
                         </div>
 
                         <div class="quick-links-list">
-                            <a href="users.php" class="quick-link-row">
+                            <a href="user_management.php" class="quick-link-row">
                                 <div>
                                     <strong>Manage users</strong>
                                     <span>View and edit accounts</span>
@@ -378,7 +378,7 @@ $totalRoleUsers = array_sum(array_column($usersByRole, 'total'));
                                 <span class="ql-arrow">&rarr;</span>
                             </a>
 
-                            <a href="verification_queue.php" class="quick-link-row">
+                            <a href="document_verification.php" class="quick-link-row">
                                 <div>
                                     <strong>Verify accounts</strong>
                                     <span><?= $pendingVerifications ?> account<?= $pendingVerifications === 1 ? '' : 's' ?> awaiting review</span>
@@ -386,7 +386,7 @@ $totalRoleUsers = array_sum(array_column($usersByRole, 'total'));
                                 <span class="ql-arrow">&rarr;</span>
                             </a>
 
-                            <a href="../module4/issue_penalty.php" class="quick-link-row">
+                            <a href="../ManagePenalty/penaltyissue.php" class="quick-link-row">
                                 <div>
                                     <strong>Issue penalty</strong>
                                     <span>Create an enforcement record</span>

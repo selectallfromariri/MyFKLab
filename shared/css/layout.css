@@ -11,6 +11,8 @@ body {
     color: #111827;
 }
 
+.app,
+.app-shell,
 .app-layout {
     display: flex;
     min-height: 100vh;
@@ -78,6 +80,11 @@ body {
     overflow-y: auto;
 }
 
+.sidebar-footer {
+    padding: 12px 14px 16px 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
 .nav-group-label {
     font-size: 0.68rem;
     font-weight: 600;
@@ -140,6 +147,7 @@ body {
 /* =========================================================
    MAIN WRAPPER & TOP HEADER BAR
    ========================================================= */
+.main,
 .main-wrapper {
     flex: 1;
     display: flex;
@@ -277,6 +285,7 @@ body {
 /* =========================================================
    CONTENT AREA & PAGE HEADERS
    ========================================================= */
+.content,
 .content-area {
     padding: 28px 32px 56px 32px;
     display: flex;

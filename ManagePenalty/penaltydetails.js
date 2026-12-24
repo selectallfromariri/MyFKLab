@@ -49,13 +49,13 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!canMarkPaid && markPaidBtn) markPaidBtn.remove();
 
         if (isStudent && backBtn) {
-            backBtn.href = 'penaltymy.html';
+            backBtn.href = 'penaltymy.php';
             backBtn.innerHTML = '&larr; Back to My Penalties';
         }
 
         if (canEdit && editLink) {
             editLink.style.display = 'inline-flex';
-            editLink.href = `penaltyissue.html?edit=${penaltyId}`;
+            editLink.href = `penaltyissue.php?edit=${penaltyId}`;
         }
         if (canDelete && deleteBtn) {
             deleteBtn.style.display = 'inline-flex';
@@ -128,9 +128,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    let query = '';
-    if (idParam) query = `?id=${encodeURIComponent(idParam)}`;
-    else if (qrParam) query = `?qr=${encodeURIComponent(qrParam)}`;
+    let query = '?ajax=1';
+    if (idParam) query += `&id=${encodeURIComponent(idParam)}`;
+    else if (qrParam) query += `&qr=${encodeURIComponent(qrParam)}`;
 
     fetch(`penaltydetails.php${query}`)
         .then(res => res.json())
@@ -194,7 +194,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 .then(resp => {
                     if (handleAuthRedirect(resp)) return;
                     if (resp.status === 'success') {
-                        window.location.href = resp.redirect || 'penaltylist.html';
+                        window.location.href = resp.redirect || 'penaltylist.php';
                     } else {
                         showAlert(resp.message || 'Failed to delete penalty.', 'error');
                     }

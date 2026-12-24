@@ -477,7 +477,7 @@ $donutColors = ['#1d4ed8', '#0b8787', '#f4c44e', '#dc2626', '#6b7280'];
                                 <h3>Upcoming lab bookings</h3>
                                 <p class="panel-sub">Next confirmed reservations</p>
                             </div>
-                            <a href="../module2/book_lab.php" class="btn-gold-sm"> + Book a lab</a>
+                            <a href="../ManageVenue/bookingnew.php" class="btn-gold-sm"> + Book a lab</a>
                         </div>
 
                         <div class="booking-list">
@@ -530,7 +530,7 @@ $donutColors = ['#1d4ed8', '#0b8787', '#f4c44e', '#dc2626', '#6b7280'];
                             <?php endif; ?>
                         </div>
 
-                        <a href="../module4/my_penalties.php" class="penalty-link">View penalty details</a>
+                        <a href="../ManagePenalty/penaltymy.php" class="penalty-link">View penalty details</a>
                     </div>
                 </section>
             </main>

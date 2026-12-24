@@ -160,7 +160,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    const fetchUrl = editId > 0 ? `penaltyissue.php?edit=${editId}` : 'penaltyissue.php';
+    const fetchUrl = editId > 0 ? `penaltyissue.php?ajax=1&edit=${editId}` : 'penaltyissue.php?ajax=1';
     fetch(fetchUrl)
         .then(res => res.json())
         .then(data => {
@@ -286,7 +286,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                     if (resp.penalty_id) {
                         setTimeout(() => {
-                            window.location.href = `penaltydetails.html?id=${resp.penalty_id}`;
+                            window.location.href = `penaltydetails.php?id=${resp.penalty_id}`;
                         }, 1600);
                     }
                 } else {

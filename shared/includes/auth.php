@@ -1,18 +1,38 @@
 <?php
 // shared/includes/auth.php
-// Session authentication, role helpers, and enforcement sync for MyFKLab
+// Session authentication, role helpers, and enforcement sync for all MyFKLab modules
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
+require_once __DIR__ . '/db.php';
+
 define('LOGIN_REDIRECT_URL', '/MyFKLab/Module1/login.php');
+
+// Provide HTML escape helper e() for ManageVenue pages (Module3 files define their own e())
+$scriptFileNorm = str_replace('\\', '/', $_SERVER['SCRIPT_FILENAME'] ?? '');
+if (strpos($scriptFileNorm, '/ManageVenue/') !== false && !function_exists('e')) {
+    function e(string $v): string {
+        return htmlspecialchars($v, ENT_QUOTES, 'UTF-8');
+    }
+}
 
 function jsonResponse(array $payload, int $statusCode = 200): void {
     http_response_code($statusCode);
     header('Content-Type: application/json; charset=utf-8');
     echo json_encode($payload);
     exit;
+}
+
+function getDashboardUrlByRole(string $roleName): string {
+    return match ($roleName) {
+        'Student'              => '/MyFKLab/Module1/dashboard_student.php',
+        'Lab Technical Staff'  => '/MyFKLab/Module1/dashboard_lab_tech.php',
+        'Lab Administrator'    => '/MyFKLab/Module1/dashboard_lab_admin.php',
+        'System Administrator' => '/MyFKLab/Module1/dashboard_sys_admin.php',
+        default                => '/MyFKLab/Module1/dashboard_student.php',
+    };
 }
 
 function getAuthenticatedUser(): ?array {
@@ -37,6 +57,15 @@ function isStaffOrAdmin(string $roleName): bool {
     ], true);
 }
 
+// Roles allowed to manage penalties (Dashboard, List, Issue, Edit, Mark Paid, Delete)
+function canManagePenalties(string $roleName): bool {
+    return in_array($roleName, [
+        'Lab Technical Staff',
+        'Lab Administrator',
+        'System Administrator',
+    ], true);
+}
+
 /**
  * Page-level auth check (redirects to login.php if not signed in)
  */
@@ -50,18 +79,20 @@ function requireAuth(): array {
 }
 
 /**
- * Page-level role check (redirects unauthorized users to their dashboard)
+ * Page-level role check (redirects unauthorized users to their role dashboard)
  */
 function requireRole(array $allowedRoles): array {
     $user = requireAuth();
     if (!in_array($user['role_name'], $allowedRoles, true)) {
-        $fallback = ($user['role_name'] === 'Student')
-            ? '../module1/student_dashboard.php'
-            : '../module1/dashboard.php';
-        header('Location: ' . $fallback);
+        header('Location: ' . getDashboardUrlByRole($user['role_name']));
         exit;
     }
     return $user;
+}
+
+// Alias for ManageVenue (Module 2) pages
+function require_role(array $allowedRoles): array {
+    return requireRole($allowedRoles);
 }
 
 function requireAuthJson(): array {
@@ -82,7 +113,19 @@ function requireStaffOrAdminJson(): array {
         jsonResponse([
             'status'   => 'forbidden',
             'message'  => 'Access denied. Students can only access My Penalties.',
-            'redirect' => '../module4/penaltymy.php',
+            'redirect' => '/MyFKLab/ManagePenalty/penaltymy.php',
+        ], 403);
+    }
+    return $user;
+}
+
+function requirePenaltyManagerJson(): array {
+    $user = requireStaffOrAdminJson();
+    if (!canManagePenalties($user['role_name'])) {
+        jsonResponse([
+            'status'   => 'forbidden',
+            'message'  => 'Only administrators or lab staff can manage penalties.',
+            'redirect' => '/MyFKLab/ManagePenalty/penaltydboard.php',
         ], 403);
     }
     return $user;
@@ -96,10 +139,10 @@ function enrichUserMatric(PDO $pdo, array $user): array {
 }
 
 /**
- * Recalculates a student's total demerit points from `penalty` + `violation`
- * and updates `student_enforcement` to match the active rule in `enforcement`.
+ * Recalculates a student's total demerit points from `penalty` + `violation`,
+ * updates `student_enforcement`, and returns enforcement details for A1 feedback.
  */
-function syncStudentEnforcement(PDO $pdo, int $studentId): void {
+function syncStudentEnforcement(PDO $pdo, int $studentId): array {
     $ptsStmt = $pdo->prepare("
         SELECT COALESCE(SUM(v.demerit_points), 0) AS total_points
         FROM penalty p
@@ -112,11 +155,19 @@ function syncStudentEnforcement(PDO $pdo, int $studentId): void {
     if ($totalPoints <= 0) {
         $clearStmt = $pdo->prepare('UPDATE student_enforcement SET status = 0 WHERE student_id = :sid AND status = 1');
         $clearStmt->execute([':sid' => $studentId]);
-        return;
+        return [
+            'total_points'      => 0,
+            'rule_id'           => null,
+            'enforcement_type'  => 'No active enforcement',
+            'revoke_borrowing'  => 0,
+            'revoke_booking'    => 0,
+            'end_date'          => null,
+            'threshold_crossed' => false,
+        ];
     }
 
     $ruleStmt = $pdo->prepare("
-        SELECT rule_id, duration_semesters
+        SELECT rule_id, enforcement_type, revoke_borrowing, revoke_booking, duration_semesters
         FROM enforcement
         WHERE min_points <= :pts_min
           AND (max_points IS NULL OR max_points >= :pts_max)
@@ -129,13 +180,21 @@ function syncStudentEnforcement(PDO $pdo, int $studentId): void {
     ]);
     $rule = $ruleStmt->fetch();
     if (!$rule) {
-        return;
+        return [
+            'total_points'      => $totalPoints,
+            'rule_id'           => null,
+            'enforcement_type'  => 'No matching rule',
+            'revoke_borrowing'  => 0,
+            'revoke_booking'    => 0,
+            'end_date'          => null,
+            'threshold_crossed' => false,
+        ];
     }
 
     $ruleId = (int)$rule['rule_id'];
 
     $activeStmt = $pdo->prepare('
-        SELECT enforcement_id, rule_id
+        SELECT enforcement_id, rule_id, end_date
         FROM student_enforcement
         WHERE student_id = :sid AND status = 1
         ORDER BY enforcement_id DESC
@@ -145,7 +204,15 @@ function syncStudentEnforcement(PDO $pdo, int $studentId): void {
     $active = $activeStmt->fetch();
 
     if ($active && (int)$active['rule_id'] === $ruleId) {
-        return;
+        return [
+            'total_points'      => $totalPoints,
+            'rule_id'           => $ruleId,
+            'enforcement_type'  => $rule['enforcement_type'],
+            'revoke_borrowing'  => (int)$rule['revoke_borrowing'],
+            'revoke_booking'    => (int)$rule['revoke_booking'],
+            'end_date'          => $active['end_date'],
+            'threshold_crossed' => false,
+        ];
     }
 
     $deactivateStmt = $pdo->prepare('UPDATE student_enforcement SET status = 0 WHERE student_id = :sid AND status = 1');
@@ -171,6 +238,16 @@ function syncStudentEnforcement(PDO $pdo, int $studentId): void {
         ':rid'      => $ruleId,
         ':end_date' => $endDate,
     ]);
+
+    return [
+        'total_points'      => $totalPoints,
+        'rule_id'           => $ruleId,
+        'enforcement_type'  => $rule['enforcement_type'],
+        'revoke_borrowing'  => (int)$rule['revoke_borrowing'],
+        'revoke_booking'    => (int)$rule['revoke_booking'],
+        'end_date'          => $endDate,
+        'threshold_crossed' => true,
+    ];
 }
 
 // Handle direct logout / session ping requests

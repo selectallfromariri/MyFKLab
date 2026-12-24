@@ -1,8 +1,42 @@
 <?php
 // shared/includes/header.php
-// Unified MyFKLab Topbar Header
+// Unified MyFKLab Topbar Header (and optional full shell wrapper for ManageVenue pages)
 
-$pageCrumb = $pageCrumb ?? 'Dashboard';
+$scriptFileNorm = str_replace('\\', '/', $_SERVER['SCRIPT_FILENAME'] ?? '');
+$isManageVenueShell = !defined('MYFKLAB_SHELL_OPENED') && (strpos($scriptFileNorm, '/ManageVenue/') !== false);
+
+if ($isManageVenueShell) {
+    define('MYFKLAB_SHELL_OPENED', true);
+    $scriptBase = basename($scriptFileNorm, '.php');
+    if (!isset($activePage)) {
+        $activePage = $scriptBase;
+    }
+    $pageCrumb = $pageTitle ?? ($pageCrumb ?? 'Lab Venue & Booking');
+    $needsChartJs = ($scriptBase === 'bookingdboard');
+    ?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><?= htmlspecialchars($pageCrumb) ?> | MyFKLab - UMPSA Faculty of Computing</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/MyFKLab/shared/css/global.css?v=5">
+    <link rel="stylesheet" href="/MyFKLab/shared/css/layout.css?v=5">
+    <?php if ($needsChartJs): ?>
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <?php endif; ?>
+</head>
+<body>
+<div class="app-layout">
+    <?php include __DIR__ . '/sidebar.php'; ?>
+    <div class="main-wrapper">
+<?php
+}
+
+$pageCrumb = $pageCrumb ?? ($pageTitle ?? 'Dashboard');
 $userName  = $_SESSION['name'] ?? ($admin['name'] ?? 'User');
 $userRole  = $_SESSION['role_name'] ?? ($admin['role_name'] ?? 'Account');
 
@@ -29,7 +63,7 @@ if (!$parts || $parts[0] === '') {
         </div>
 
         <div class="user-dropdown" id="userDropdown" role="menu">
-            <a href="../Module1/profile.php" class="dropdown-item" role="menuitem">
+            <a href="/MyFKLab/Module1/profile.php" class="dropdown-item" role="menuitem">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
                     <circle cx="12" cy="7" r="4"></circle>
@@ -48,3 +82,6 @@ if (!$parts || $parts[0] === '') {
         </div>
     </div>
 </header>
+<?php if ($isManageVenueShell): ?>
+        <main class="content-area content">
+<?php endif; ?>

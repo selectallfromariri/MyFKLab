@@ -43,7 +43,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <td><strong>RM ${Number(item.fine_amount).toFixed(2)}</strong></td>
                     <td><span class="status-pill ${status.toLowerCase()}">${escapeHtml(status)}</span></td>
                     <td>
-                        <a href="penaltydetails.html?id=${item.penalty_id}" class="btn-xs btn-xs-teal">View</a>
+                        <a href="penaltydetails.php?id=${item.penalty_id}" class="btn-xs btn-xs-teal">View</a>
                     </td>
                 </tr>
             `;
@@ -61,7 +61,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     searchInput.addEventListener('input', render);
 
-    fetch('penaltymy.php')
+    fetch('penaltymy.php?ajax=1')
         .then(res => res.json())
         .then(data => {
             if (handleAuthRedirect(data)) return;

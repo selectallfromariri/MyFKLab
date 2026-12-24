@@ -78,7 +78,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const statusClass = status.toLowerCase();
             const code = item.qr_code || `PEN-${item.penalty_id}`;
             const manageButtons = canManage
-                ? `<a href="penaltyissue.html?edit=${item.penalty_id}" class="btn-xs btn-xs-gold">Edit</a>
+                ? `<a href="penaltyissue.php?edit=${item.penalty_id}" class="btn-xs btn-xs-gold">Edit</a>
                    <button type="button" class="btn-xs btn-xs-red delete-penalty-btn" data-id="${item.penalty_id}" data-code="${escapeHtml(code)}">Delete</button>`
                 : '';
 
@@ -95,7 +95,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <td><span class="status-pill ${statusClass}">${escapeHtml(status)}</span></td>
                     <td>
                         <div class="table-actions">
-                            <a href="penaltydetails.html?id=${item.penalty_id}" class="btn-xs btn-xs-teal">View</a>
+                            <a href="penaltydetails.php?id=${item.penalty_id}" class="btn-xs btn-xs-teal">View</a>
                             ${manageButtons}
                         </div>
                     </td>
@@ -163,7 +163,7 @@ document.addEventListener('DOMContentLoaded', () => {
         renderTable();
     });
 
-    fetch('penaltylist.php')
+    fetch('penaltylist.php?ajax=1')
         .then(res => res.json())
         .then(data => {
             if (handleAuthRedirect(data)) return;
@@ -175,7 +175,7 @@ document.addEventListener('DOMContentLoaded', () => {
             canManage = Boolean(data.can_manage);
 
             if (!canManage) {
-                const issueLink = document.querySelector('a[href="penaltyissue.html"].btn-gold');
+                const issueLink = document.querySelector('a[href="penaltyissue.php"].btn-gold');
                 if (issueLink) issueLink.style.display = 'none';
             }
 
